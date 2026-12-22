@@ -1,0 +1,71 @@
+package com.example.cityguide.adapter;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.cityguide.R;
+import com.example.cityguide.model.Place;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Kaydedilen mekanları RecyclerView üzerinde listelemek için Java adapter sınıfı.
+ */
+public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.ViewHolder> {
+
+    public interface OnPlaceClickListener {
+        void onPlaceClick(Place place);
+    }
+
+    private final List<Place> places;
+    private final OnPlaceClickListener listener;
+
+    public PlaceAdapter(List<Place> places, OnPlaceClickListener listener) {
+        this.places = places;
+        this.listener = listener;
+    }
+
+    public static class ViewHolder extends RecyclerView.ViewHolder {
+        TextView tvTitle;
+        TextView tvCategoryRating;
+        TextView tvAddress;
+
+        public ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvTitle = itemView.findViewById(R.id.tvTitle);
+            tvCategoryRating = itemView.findViewById(R.id.tvCategoryRating);
+            tvAddress = itemView.findViewById(R.id.tvAddress);
+        }
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_place, parent, false);
+        return new ViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        Place place = places.get(position);
+        holder.tvTitle.setText(place.getTitle());
+        holder.tvCategoryRating.setText(String.format(Locale.US, "%s • ⭐ %.1f", place.getCategory(), place.getRating()));
+        holder.tvAddress.setText(place.getAddress());
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onPlaceClick(place);
+            }
+        });
+    }
+
+    @Override
+    public int getItemCount() {
+        return places.size();
+    }
+}

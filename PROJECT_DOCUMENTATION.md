@@ -1,12 +1,12 @@
 # Konum Tabanlı Şehir Rehberi Uygulaması - Proje Dokümantasyonu
 
 ## 1. Proje Hakkında
-Bu uygulama, Ege Üniversitesi Mühendislik Fakültesi Bilgisayar Mühendisliği Bölümü Mobil Programlama dersi projesi gereksinimlerine tam uygun olarak geliştirilmiş **Konum Tabanlı Şehir Rehberi (City Guide)** mobil uygulamasıdır. Kullanıcıların çevrelerindeki mekanları, kafeleri, çalışma alanlarını, konserleri ve sergileri harita üzerinde görüntülemesine, kategorilere göre filtrelemesine, yeni mekan eklemesine, puan vermesine ve yorum yapmasına olanak tanır.
+Bu uygulama, Ege Üniversitesi Mühendislik Fakültesi Bilgisayar Mühendisliği Bölümü Mobil Programlama dersi gereksinimlerine tam uygun olarak geliştirilmiş **Konum Tabanlı Şehir Rehberi (City Guide)** mobil uygulamasıdır. Kullanıcıların çevrelerindeki mekanları, kafeleri, çalışma alanlarını, konserleri ve sergileri harita üzerinde görüntülemesine, kategorilere göre filtrelemesine, yeni mekan eklemesine, puan vermesine ve yorum yapmasına olanak tanır.
 
 ---
 
 ## 2. Kullanılan Teknolojiler ve Kütüphaneler
-- **Programlama Dili:** Kotlin
+- **Programlama Dili:** Java
 - **Minimum SDK:** 24 (Android 7.0+)
 - **Target / Compile SDK:** 37
 - **Arayüz:** Material Design 3, XML Layouts, ConstraintLayout, CoordinatorLayout, RecyclerView.
@@ -39,7 +39,7 @@ Bu uygulama, Ege Üniversitesi Mühendislik Fakültesi Bilgisayar Mühendisliği
   - Kullanıcıların 1-5 arası puan verebildiği ve yorum yazabildiği dinamik **RecyclerView** yorumlar listesi.
 
 ### 4. Yeni Mekan / Etkinlik Ekleme Ekranı (`AddPlaceActivity`)
-- **İşlev:** Kullanıcıların haritaya yeni bir nokta veya etkinlik eklemesini sağlar.
+- **İşlev:** Kullanıcılerin haritaya yeni bir nokta veya etkinlik eklemesini sağlar.
 - **Özellikler:** Ad, kategori, açıklama, adres ve koordinat giriş alanları, "Mevcut Konumumu Kullan" hızlı dolum butonu.
 
 ### 5. Favoriler ve Profil Ekranı (`SavedPlacesActivity`)

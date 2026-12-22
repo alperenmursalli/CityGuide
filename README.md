@@ -1,49 +1,49 @@
-# 📍 CityGuide - Konum Tabanlı Şehir Rehberi
+# 📍 CityGuide - Location-Based City Guide
 
-Ege Üniversitesi Mühendislik Fakültesi Bilgisayar Mühendisliği Bölümü **Mobil Programlama** dersi kapsamında geliştirilmiş, konum tabanlı bir şehir ve etkinlik rehberi mobil uygulamasıdır.
+Developed as part of the **Mobile Programming** course project at Ege University, Department of Computer Engineering.
 
-Kullanıcılar çevrelerindeki kafeleri, çalışma alanlarını, konserleri ve sergileri harita üzerinde görüntüleyebilir, arama ve filtreleme yapabilir, yeni mekan ekleyip puan ve yorum bırakabilirler.
-
----
-
-## 🚀 Özellikler (5 Temel Ekran)
-
-1. **🔑 Giriş / Kayıt Ekranı (`AuthActivity`)**
-   - Kullanıcı adı ve şifre ile giriş yapma.
-   - Yeni kullanıcı kaydı oluşturma.
-
-2. **🗺️ Keşfet - Harita Görünümü (`ExploreMapActivity`)**
-   - GPS konumu merkezli harita (`osmdroid` / OpenStreetMap).
-   - Kategori filtreleme çipleri (*Tümü, Kafe, Çalışma Alanı, Konser, Sergi*).
-   - Anlık mekan arama çubuğu ve pin seçildiğinde açılan alt özet kartı.
-
-3. **📍 Mekan / Etkinlik Detay Ekranı (`PlaceDetailActivity`)**
-   - Mekan bilgileri, ortalama puan, adres ve çalışma saatleri.
-   - **Örtülü Intent (Implicit Intent):** Google Maps ile "Yol Tarifi Al" yönlendirmesi.
-   - **Örtülü Intent (Implicit Intent):** Mekan bilgilerini WhatsApp, E-posta vb. üzerinden "Paylaş".
-   - 1–5 yıldız puanlama ve RecyclerView tabanlı dinamik yorum listesi.
-
-4. **➕ Yeni Mekan / Etkinlik Ekleme Ekranı (`AddPlaceActivity`)**
-   - "Mevcut Konumumu Kullan" hızlı dolum butonu.
-   - Yeni mekan adı, kategori, adres, açıklama ve koordinat ekleme.
-
-5. **⭐ Kaydedilenler ve Profil (`SavedPlacesActivity`)**
-   - Favoriye alınan mekanları ve kullanıcının eklediği noktaları çevrimdışı listeleme.
+CityGuide is an Android application built in **Java** that enables users to discover nearby places and events (Cafes, Study Areas, Concerts, Exhibitions), filter by categories, search in real time, add custom locations, and post ratings and reviews.
 
 ---
 
-## 🛠️ Teknolojiler ve Kütüphaneler
+## 🚀 Key Features (5 Core Screens)
 
-- **Dil:** Kotlin
-- **Minimum SDK:** 24 (Android 7.0+) | **Target SDK:** 37
-- **Harita Motoru:** `osmdroid-android` (OpenStreetMap)
-- **Konum Servisleri:** `play-services-location`
-- **Arayüz:** Material Design 3, XML Layouts, ConstraintLayout, CoordinatorLayout, RecyclerView
-- **Veri Katmanı:** Singleton `MockRepository` (Bellek içi hazır test verileri)
+1. **🔑 Authentication Screen (`AuthActivity`)**
+   - Username and password authentication.
+   - New user account registration.
+
+2. **🗺️ Explore Map Screen (`ExploreMapActivity`)**
+   - Interactive OpenStreetMap view powered by `osmdroid`.
+   - Category filtering chips (*All, Cafe, Study Area, Concert, Exhibition*).
+   - Live search bar and map marker summary card.
+
+3. **📍 Place Detail Screen (`PlaceDetailActivity`)**
+   - Comprehensive place details, working hours, and average rating.
+   - **Implicit Intent:** Navigation via Google Maps (`geo:lat,lng`).
+   - **Implicit Intent:** Social sharing (`ACTION_SEND`).
+   - 1–5 star rating system and dynamic RecyclerView review list.
+
+4. **➕ Add Place Screen (`AddPlaceActivity`)**
+   - Quick "Use My Current Location" auto-fill button.
+   - Place name, category, description, address, and coordinate entry.
+
+5. **⭐ Saved Places & Profile Screen (`SavedPlacesActivity`)**
+   - Offline viewing of bookmarked and user-added places.
 
 ---
 
-## 👥 Geliştiriciler & Emeği Geçenler
+## 🛠️ Tech Stack & Architecture
+
+- **Language:** Java
+- **Min SDK:** 24 (Android 7.0+) | **Target SDK:** 37
+- **Map Engine:** `osmdroid-android` (OpenStreetMap)
+- **Location Services:** `play-services-location` (GPS)
+- **UI Framework:** Material Design 3, XML Layouts, ConstraintLayout, CoordinatorLayout, RecyclerView
+- **Data Layer:** Singleton `MockRepository` (In-memory dataset)
+
+---
+
+## 👥 Contributors
 
 - **Alperen Mürsallı**
 - **Özgür Say**
