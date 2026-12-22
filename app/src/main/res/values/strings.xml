@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Şehir Rehberi</string>
+    <string name="app_subtitle">Konum Tabanlı Keşif Uygulaması</string>
+    <string name="username">Kullanıcı Adı</string>
+    <string name="password">Şifre</string>
+    <string name="login">Giriş Yap</string>
+    <string name="register">Kayıt Ol</string>
+    <string name="search_hint">Mekan ara...</string>
+    <string name="favorites">Favoriler</string>
+    <string name="all">Tümü</string>
+    <string name="cafe">Kafe</string>
+    <string name="study">Çalışma Alanı</string>
+    <string name="concert">Konser</string>
+    <string name="exhibition">Sergi</string>
+    <string name="add_place">Mekan Ekle</string>
+    <string name="get_directions">Yol Tarifi Al</string>
+    <string name="share">Paylaş</string>
+    <string name="add_to_favorites">Favorilere Ekle</string>
+    <string name="remove_from_favorites">Favorilerden Çıkar</string>
+    <string name="reviews_and_ratings">Yorumlar ve Değerlendirmeler</string>
+    <string name="rating_hint">Puan (1 - 5)</string>
+    <string name="comment_hint">Yorumunuzu yazın...</string>
+    <string name="send_comment">Yorum Gönder</string>
+    <string name="new_place_title">Yeni Mekan / Etkinlik Ekle</string>
+    <string name="place_name">Mekan / Etkinlik Adı</string>
+    <string name="category">Kategori (Kafe, Çalışma Alanı, Konser, Sergi)</string>
+    <string name="description">Açıklama</string>
+    <string name="address">Açık Adres</string>
+    <string name="latitude">Enlem (Lat)</string>
+    <string name="longitude">Boylam (Lng)</string>
+    <string name="use_current_location">Mevcut Konumumu Kullan</string>
+    <string name="save_place">Mekanı Kaydet</string>
+    <string name="saved_title">Favorilerim ve Eklediklerim</string>
+    <string name="empty_saved">Henüz favori veya eklenmiş bir mekan bulunmuyor.</string>
+</resources>
