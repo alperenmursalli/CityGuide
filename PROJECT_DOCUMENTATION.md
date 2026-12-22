@@ -1,53 +1,53 @@
-# Konum Tabanlı Şehir Rehberi Uygulaması - Proje Dokümantasyonu
+# Location-Based City Guide Application - Project Documentation
 
-## 1. Proje Hakkında
-Bu uygulama, Ege Üniversitesi Mühendislik Fakültesi Bilgisayar Mühendisliği Bölümü Mobil Programlama dersi gereksinimlerine tam uygun olarak geliştirilmiş **Konum Tabanlı Şehir Rehberi (City Guide)** mobil uygulamasıdır. Kullanıcıların çevrelerindeki mekanları, kafeleri, çalışma alanlarını, konserleri ve sergileri harita üzerinde görüntülemesine, kategorilere göre filtrelemesine, yeni mekan eklemesine, puan vermesine ve yorum yapmasına olanak tanır.
+## 1. About the Project
+This application is a **Location-Based City Guide (City Guide)** mobile app developed in full compliance with the requirements of the Mobile Programming course at Ege University, Faculty of Engineering, Department of Computer Engineering. It allows users to view nearby locations, cafes, study areas, concerts, and exhibitions on a map, filter by category, add new locations, rate them, and leave reviews.
 
 ---
 
-## 2. Kullanılan Teknolojiler ve Kütüphaneler
-- **Programlama Dili:** Java
+## 2. Technologies and Libraries Used
+- **Programming Language:** Java
 - **Minimum SDK:** 24 (Android 7.0+)
 - **Target / Compile SDK:** 37
-- **Arayüz:** Material Design 3, XML Layouts, ConstraintLayout, CoordinatorLayout, RecyclerView.
-- **Harita Motoru:** `osmdroid-android` (OpenStreetMap tabanlı, harici API anahtarı gerektirmeyen performanslı harita kütüphanesi).
-- **Konum Servisleri:** `play-services-location`.
-- **Veri Katmanı:** Singleton Mock Repository (`ArrayList` tabanlı bellek içi veri yönetimi, hazır örnek veriler).
+- **User Interface:** Material Design 3, XML Layouts, ConstraintLayout, CoordinatorLayout, RecyclerView.
+- **Map Engine:** `osmdroid-android` (OpenStreetMap-based, high-performance mapping library requiring no external API keys).
+- **Location Services:** `play-services-location`.
+- **Data Layer:** Singleton Mock Repository (`ArrayList`-based in-memory data management with sample data).
 
 ---
 
-## 3. Ekran Mimarisi ve Kullanım Kılavuzu (5 Temel Ekran)
+## 3. Screen Architecture and User Guide (5 Core Screens)
 
-### 1. Giriş / Kayıt Ekranı (`AuthActivity`)
-- **İşlev:** Kullanıcıların sisteme giriş yapmasını veya yeni kullanıcı kaydı oluşturmasını sağlar.
-- **Özellikler:** Kullanıcı adı ve şifre doğrulama, yeni hesap kaydı, hata yönetimi (`Toast` bildirimleri).
+### 1. Authentication Screen (`AuthActivity`)
+- **Function:** Allows users to log in or register a new account.
+- **Features:** Username and password authentication, new account registration, error handling (`Toast` notifications).
 
-### 2. Keşfet - Harita Görünümü (`ExploreMapActivity`)
-- **İşlev:** Uygulamanın ana ekranıdır. Ege Üniversitesi / İzmir merkezli GPS konumunu baz alır.
-- **Özellikler:**
-  - Kategori filtreleme çipleri (*Tümü, Kafe, Çalışma Alanı, Konser, Sergi*).
-  - Arama çubuğu ile anlık mekan arama.
-  - Harita üzerinde renkli pinler (Marker) ve tıklandığında açılan alt bilgi kartı.
-  - Yeni mekan ekleme (`+` FAB) ve favoriler ekranına geçiş butonları.
+### 2. Explore - Map View Screen (`ExploreMapActivity`)
+- **Function:** The main landing screen. Centered around Ege University / Izmir GPS coordinates.
+- **Features:**
+  - Category filter chips (*All, Cafe, Study Area, Concert, Exhibition*).
+  - Search bar for real-time location searches.
+  - Colored pins (Markers) on the map and a summary card that opens upon clicking a pin.
+  - Floating Action Button (`+` FAB) to add new locations and navigation to the saved places screen.
 
-### 3. Mekan / Etkinlik Detay Ekranı (`PlaceDetailActivity`)
-- **İşlev:** Seçilen mekanın tüm detaylarını gösterir ve sosyal etkileşim sağlar.
-- **Özellikler:**
-  - Mekan adı, kategorisi, ortalama puanı, adresi ve çalışma saatleri.
-  - **Implicit Intent (Yol Tarifi):** Harita uygulamasını (`geo:lat,lng`) tetikleyerek rota çizer.
-  - **Implicit Intent (Paylaşım):** `ACTION_SEND` ile WhatsApp, e-posta vb. uygulamalar üzerinden mekan bilgilerini paylaşır.
-  - Kullanıcıların 1-5 arası puan verebildiği ve yorum yazabildiği dinamik **RecyclerView** yorumlar listesi.
+### 3. Place / Event Detail Screen (`PlaceDetailActivity`)
+- **Function:** Displays full details of the selected location and enables social interaction.
+- **Features:**
+  - Place name, category, average rating, address, and working hours.
+  - **Implicit Intent (Get Directions):** Triggers map navigation (`geo:lat,lng`).
+  - **Implicit Intent (Share):** Shares location details via WhatsApp, email, etc., using `ACTION_SEND`.
+  - Dynamic **RecyclerView** review list where users can rate (1-5 stars) and write comments.
 
-### 4. Yeni Mekan / Etkinlik Ekleme Ekranı (`AddPlaceActivity`)
-- **İşlev:** Kullanıcılerin haritaya yeni bir nokta veya etkinlik eklemesini sağlar.
-- **Özellikler:** Ad, kategori, açıklama, adres ve koordinat giriş alanları, "Mevcut Konumumu Kullan" hızlı dolum butonu.
+### 4. Add New Place / Event Screen (`AddPlaceActivity`)
+- **Function:** Allows users to add a new point or event to the map.
+- **Features:** Input fields for title, category, description, address, and coordinates, plus a "Use My Current Location" quick-fill button.
 
-### 5. Favoriler ve Profil Ekranı (`SavedPlacesActivity`)
-- **İşlev:** Kullanıcının favoriye aldığı veya sisteme eklediği mekanları listeler ve yönetir.
+### 5. Saved Places and Profile Screen (`SavedPlacesActivity`)
+- **Function:** Lists and manages places bookmarked by the user or added to the system.
 
 ---
 
-## 4. Güvenlik ve Mimari Kararlar
-- **Bellek İçi Mock Veri:** Proje sunucusuz çalışabilecek şekilde tasarlanmış olup, anında test edilebilmesi için hazır mekan ve kullanıcılarla (`MockRepository`) donatılmıştır.
-- **Implicit Intent Güvenliği:** Harici uygulamalarla veri alışverişinde güvenli Intent filtreleri ve paket yönlendirmeleri kullanılmıştır.
-- **Ekran Döndürme Uyumluluğu:** Activity yaşam döngüleri ve state koruması sağlanmıştır.
+## 4. Security and Architectural Decisions
+- **In-Memory Mock Data:** Designed to operate serverless for instant testing using pre-configured mock users and locations (`MockRepository`).
+- **Implicit Intent Security:** Safe intent filters and package intent routing are used for data sharing with external applications.
+- **Screen Rotation Compatibility:** Activity lifecycle management and state preservation are implemented.
