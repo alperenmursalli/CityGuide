@@ -14,9 +14,7 @@ import com.example.cityguide.model.Review;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Mekana ait kullanıcı yorumlarını RecyclerView üzerinde listelemek için Java adapter sınıfı.
- */
+// adapter for reviews list
 public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ViewHolder> {
 
     private final List<Review> reviews;

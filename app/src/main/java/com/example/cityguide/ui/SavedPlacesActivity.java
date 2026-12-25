@@ -17,10 +17,7 @@ import com.example.cityguide.model.Place;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Saved & Favorite Places Screen.
- * Lists places bookmarked by the user or registered to the system.
- */
+// saved places screen
 public class SavedPlacesActivity extends AppCompatActivity {
 
     private RecyclerView rvSaved;
@@ -42,6 +39,7 @@ public class SavedPlacesActivity extends AppCompatActivity {
         loadSavedPlaces();
     }
 
+    // load bookmarked or user added places
     private void loadSavedPlaces() {
         List<Place> saved = new ArrayList<>();
         for (Place place : MockRepository.places) {

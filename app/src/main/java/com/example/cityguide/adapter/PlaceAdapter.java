@@ -14,9 +14,7 @@ import com.example.cityguide.model.Place;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Kaydedilen mekanları RecyclerView üzerinde listelemek için Java adapter sınıfı.
- */
+// adapter for saved places list
 public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.ViewHolder> {
 
     public interface OnPlaceClickListener {

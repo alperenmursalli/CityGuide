@@ -3,9 +3,7 @@ package com.example.cityguide.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Şehir rehberindeki mekan ve etkinlik noktalarını temsil eden Java veri modeli.
- */
+// place model for locations and events
 public class Place {
     private String id;
     private String title;
@@ -45,10 +43,9 @@ public class Place {
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
     public String getAddress() { return address; }
-    public String getWorkingHours() { return workingHours; }
     public float getRating() { return rating; }
     public void setRating(float rating) { this.rating = rating; }
-    public int getImageRes() { return imageRes; }
+    public String getWorkingHours() { return workingHours; }
     public String getDescription() { return description; }
     public List<Review> getReviews() { return reviews; }
     public boolean isFavorite() { return isFavorite; }

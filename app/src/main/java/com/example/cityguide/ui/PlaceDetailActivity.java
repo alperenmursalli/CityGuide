@@ -21,11 +21,7 @@ import com.example.cityguide.model.Review;
 
 import java.util.Locale;
 
-/**
- * Place / Event Detail Screen.
- * Displays average rating, address, working hours, implicit intent map navigation & sharing,
- * and review submission capabilities.
- */
+// place detail screen
 public class PlaceDetailActivity extends AppCompatActivity {
 
     private Place place;
@@ -48,7 +44,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
         }
 
         if (found == null) {
-            Toast.makeText(this, "Place not found", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "place not found", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -75,13 +71,14 @@ public class PlaceDetailActivity extends AppCompatActivity {
 
         updateFavoriteButton();
 
+        // toggle favorite
         btnFavorite.setOnClickListener(v -> {
             MockRepository.toggleFavorite(place.getId());
             updateFavoriteButton();
-            Toast.makeText(PlaceDetailActivity.this, place.isFavorite() ? "Added to favorites" : "Removed from favorites", Toast.LENGTH_SHORT).show();
+            Toast.makeText(PlaceDetailActivity.this, place.isFavorite() ? "added to favorites" : "removed from favorites", Toast.LENGTH_SHORT).show();
         });
 
-        // Implicit Intent: Get Directions (Google Maps)
+        // implicit intent: get directions
         btnDirections.setOnClickListener(v -> {
             Uri gmmIntentUri = Uri.parse("geo:" + place.getLatitude() + "," + place.getLongitude() + "?q=" + Uri.encode(place.getTitle()));
             Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
@@ -99,7 +96,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
             }
         });
 
-        // Implicit Intent: Data Sharing (ACTION_SEND)
+        // implicit intent: share place
         btnShare.setOnClickListener(v -> {
             String shareText = "City Guide Recommendation:\n*" + place.getTitle() + "*\n" + place.getDescription() + "\nAddress: " + place.getAddress() + "\nRating: ⭐ " + place.getRating();
             Intent sendIntent = new Intent();
@@ -113,6 +110,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
         rvReviews.setLayoutManager(new LinearLayoutManager(this));
         loadReviews();
 
+        // add review
         btnAddReview.setOnClickListener(v -> {
             String ratingStr = etRating.getText().toString().trim();
             String comment = etComment.getText().toString().trim();
@@ -125,11 +123,11 @@ public class PlaceDetailActivity extends AppCompatActivity {
             }
 
             if (rating < 1.0f || rating > 5.0f) {
-                Toast.makeText(PlaceDetailActivity.this, "Rating must be between 1 and 5", Toast.LENGTH_SHORT).show();
+                Toast.makeText(PlaceDetailActivity.this, "rating must be between 1 and 5", Toast.LENGTH_SHORT).show();
                 return;
             }
             if (comment.isEmpty()) {
-                Toast.makeText(PlaceDetailActivity.this, "Please enter a comment", Toast.LENGTH_SHORT).show();
+                Toast.makeText(PlaceDetailActivity.this, "please write a comment", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -146,7 +144,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
             etRating.setText("");
             etComment.setText("");
             loadReviews();
-            Toast.makeText(PlaceDetailActivity.this, "Your review has been added", Toast.LENGTH_SHORT).show();
+            Toast.makeText(PlaceDetailActivity.this, "review added", Toast.LENGTH_SHORT).show();
         });
     }
 

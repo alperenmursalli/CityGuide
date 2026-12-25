@@ -1,8 +1,6 @@
 package com.example.cityguide.model;
 
-/**
- * Kullanıcıların mekanlara bıraktığı yorum ve puanı tutan Java veri modeli.
- */
+// review model for user ratings and comments
 public class Review {
     private String id;
     private String placeId;
@@ -11,8 +9,8 @@ public class Review {
     private String comment;
     private String date;
 
-    public Review(String id, String placeId, String username, float rating,
-                  String comment, String date) {
+    public Review(String id, String placeId, String username,
+                  float rating, String comment, String date) {
         this.id = id;
         this.placeId = placeId;
         this.username = username;
@@ -22,7 +20,6 @@ public class Review {
     }
 
     public String getId() { return id; }
-    public String getPlaceId() { return placeId; }
     public String getUsername() { return username; }
     public float getRating() { return rating; }
     public String getComment() { return comment; }

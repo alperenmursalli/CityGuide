@@ -8,9 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * In-memory repository layer managing data persistence and mock objects.
- */
+// mock data store for application
 public class MockRepository {
 
     public static List<User> users = new ArrayList<>(Arrays.asList(
@@ -31,9 +29,9 @@ public class MockRepository {
                     "08:00 - 22:00",
                     4.5f,
                     android.R.drawable.ic_menu_gallery,
-                    "Student meeting point with great coffee and warm atmosphere.",
+                    "Student meeting point with coffee and food.",
                     new ArrayList<>(Arrays.asList(
-                            new Review("r1", "1", "alperen", 5.0f, "Amazing coffee!", "2026-12-01")
+                            new Review("r1", "1", "alperen", 5.0f, "Great coffee!", "2026-12-01")
                     )),
                     true,
                     "Admin"
@@ -48,24 +46,24 @@ public class MockRepository {
                     "07:00 - 23:00",
                     4.8f,
                     android.R.drawable.ic_menu_agenda,
-                    "Quiet environment with spacious desks and fast Wi-Fi.",
+                    "Quiet environment with desks and internet.",
                     new ArrayList<>(Arrays.asList(
-                            new Review("r2", "2", "oguzhan", 5.0f, "Very quiet and productive space.", "2026-12-02")
+                            new Review("r2", "2", "oguzhan", 5.0f, "Quiet study place.", "2026-12-02")
                     )),
                     false,
                     "Admin"
             ),
             new Place(
                     "3",
-                    "Campus Concert Grounds",
+                    "Campus Concert Area",
                     "Concert",
                     38.4530,
                     27.2300,
-                    "In front of Cultural Center, Bornova/Izmir",
+                    "Cultural Center, Bornova/Izmir",
                     "18:00 - 23:30",
                     4.2f,
                     android.R.drawable.ic_media_play,
-                    "Center of year-end festivals and live music events.",
+                    "Outdoor concerts and student festivals.",
                     new ArrayList<>(),
                     false,
                     "Admin"
@@ -80,17 +78,19 @@ public class MockRepository {
                     "09:00 - 17:00",
                     4.6f,
                     android.R.drawable.ic_menu_slideshow,
-                    "Art and sculpture exhibitions by students and faculty.",
+                    "Student painting and art gallery.",
                     new ArrayList<>(),
                     true,
                     "Admin"
             )
     ));
 
+    // add new place to list
     public static void addPlace(Place place) {
         places.add(0, place);
     }
 
+    // add new review and update average rating
     public static void addReview(String placeId, Review review) {
         for (Place place : places) {
             if (place.getId().equals(placeId)) {
@@ -105,6 +105,7 @@ public class MockRepository {
         }
     }
 
+    // toggle favorite state
     public static void toggleFavorite(String placeId) {
         for (Place place : places) {
             if (place.getId().equals(placeId)) {

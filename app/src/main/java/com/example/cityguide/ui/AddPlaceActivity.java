@@ -13,10 +13,7 @@ import com.example.cityguide.model.Place;
 
 import java.util.ArrayList;
 
-/**
- * Add New Place and Event Screen.
- * Enables users to define new locations or events on the map.
- */
+// add new place screen
 public class AddPlaceActivity extends AppCompatActivity {
 
     @Override
@@ -33,13 +30,15 @@ public class AddPlaceActivity extends AppCompatActivity {
         Button btnUseLocation = findViewById(R.id.btnUseLocation);
         Button btnSave = findViewById(R.id.btnSave);
 
+        // fill current location coordinates
         btnUseLocation.setOnClickListener(v -> {
             etLat.setText("38.4556");
             etLng.setText("27.2281");
             etAddress.setText("Ege University Campus, Bornova/Izmir");
-            Toast.makeText(AddPlaceActivity.this, "Current location applied", Toast.LENGTH_SHORT).show();
+            Toast.makeText(AddPlaceActivity.this, "current location applied", Toast.LENGTH_SHORT).show();
         });
 
+        // save place button
         btnSave.setOnClickListener(v -> {
             String title = etTitle.getText().toString().trim();
             String category = etCategory.getText().toString().trim();
@@ -61,7 +60,7 @@ public class AddPlaceActivity extends AppCompatActivity {
             } catch (NumberFormatException ignored) {}
 
             if (title.isEmpty() || address.isEmpty()) {
-                Toast.makeText(AddPlaceActivity.this, "Please enter place title and address", Toast.LENGTH_SHORT).show();
+                Toast.makeText(AddPlaceActivity.this, "please enter place name and address", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -83,7 +82,7 @@ public class AddPlaceActivity extends AppCompatActivity {
             );
 
             MockRepository.addPlace(newPlace);
-            Toast.makeText(AddPlaceActivity.this, "Place added successfully!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(AddPlaceActivity.this, "place added successfully!", Toast.LENGTH_SHORT).show();
             finish();
         });
     }

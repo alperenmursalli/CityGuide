@@ -23,7 +23,8 @@ import com.example.cityguide.model.Place;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import org.osmdroid.config.Configuration;
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase;
+import org.osmdroid.tileprovider.tilesource.XYTileSource;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
@@ -34,11 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Explore - Map View Screen.
- * Renders nearby places on OpenStreetMap (osmdroid) with GPS location services,
- * live search, and category chip filtering.
- */
+// main map screen
 public class ExploreMapActivity extends AppCompatActivity {
 
     private static final int REQUEST_LOCATION_PERMISSION = 1001;
@@ -56,11 +53,23 @@ public class ExploreMapActivity extends AppCompatActivity {
     private String searchQuery = "";
     private MyLocationNewOverlay locationOverlay = null;
 
+    // openstreetmap tile source
+    public static final OnlineTileSourceBase OSM_HTTPS = new XYTileSource(
+            "CityGuide_OSM_v3",
+            0, 19, 256, ".png",
+            new String[]{
+                    "https://tile.openstreetmap.org/"
+            }
+    );
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Configuration.getInstance().setUserAgentValue(getPackageName());
-        Configuration.getInstance().load(getApplicationContext(), getPreferences(MODE_PRIVATE));
+
+        // osmdroid config
+        Configuration.getInstance().setUserAgentValue("CityGuide/1.0 (Android)");
+        Configuration.getInstance().load(getApplicationContext(), getSharedPreferences("osmdroid", MODE_PRIVATE));
+
         setContentView(R.layout.activity_explore_map);
 
         mapView = findViewById(R.id.mapView);
@@ -73,7 +82,8 @@ public class ExploreMapActivity extends AppCompatActivity {
         Button btnSaved = findViewById(R.id.btnSaved);
         FloatingActionButton fabAdd = findViewById(R.id.fabAdd);
 
-        mapView.setTileSource(TileSourceFactory.MAPNIK);
+        // setup map center and zoom
+        mapView.setTileSource(OSM_HTTPS);
         mapView.setMultiTouchControls(true);
         mapView.getController().setZoom(15.0);
         GeoPoint startPoint = new GeoPoint(38.4556, 27.2281);
@@ -97,6 +107,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         });
     }
 
+    // setup location overlay
     private void setupLocationOverlay() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             enableMyLocation();
@@ -144,6 +155,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         mapView.onPause();
     }
 
+    // load markers on map
     private void loadMarkers() {
         for (Marker m : markers) {
             mapView.getOverlays().remove(m);
@@ -179,6 +191,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         mapView.invalidate();
     }
 
+    // show summary card
     private void showSummaryCard(Place place) {
         cardSummary.setVisibility(View.VISIBLE);
         tvPlaceTitle.setText(place.getTitle());
@@ -186,6 +199,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         tvPlaceAddress.setText(place.getAddress());
     }
 
+    // setup chips
     private void setupChips() {
         findViewById(R.id.chipAll).setOnClickListener(v -> { currentCategoryFilter = "All"; loadMarkers(); });
         findViewById(R.id.chipCafe).setOnClickListener(v -> { currentCategoryFilter = "Cafe"; loadMarkers(); });
@@ -194,6 +208,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         findViewById(R.id.chipExhibition).setOnClickListener(v -> { currentCategoryFilter = "Exhibition"; loadMarkers(); });
     }
 
+    // setup search bar
     private void setupSearch() {
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override
