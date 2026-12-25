@@ -12,7 +12,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Yeni Mekan / Etkinlik Ekle"
+            android:text="@string/new_place_title"
             android:textSize="22sp"
             android:textStyle="bold"
             android:layout_marginBottom="16dp" />
@@ -21,7 +21,7 @@
             android:id="@+id/etTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Mekan / Etkinlik Adı"
+            android:hint="@string/place_name"
             android:inputType="text"
             android:layout_marginBottom="12dp" />
 
@@ -29,7 +29,7 @@
             android:id="@+id/etCategory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Kategori (Kafe, Çalışma Alanı, Konser, Sergi)"
+            android:hint="@string/category"
             android:inputType="text"
             android:layout_marginBottom="12dp" />
 
@@ -37,7 +37,7 @@
             android:id="@+id/etDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Açıklama"
+            android:hint="@string/description"
             android:inputType="textMultiLine"
             android:minLines="3"
             android:layout_marginBottom="12dp" />
@@ -46,7 +46,7 @@
             android:id="@+id/etAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Açık Adres"
+            android:hint="@string/address"
             android:inputType="text"
             android:layout_marginBottom="12dp" />
 
@@ -61,7 +61,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Enlem (Lat)"
+                android:hint="@string/latitude"
                 android:inputType="numberDecimal|numberSigned" />
 
             <EditText
@@ -70,7 +70,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
-                android:hint="Boylam (Lng)"
+                android:hint="@string/longitude"
                 android:inputType="numberDecimal|numberSigned" />
         </LinearLayout>
 
@@ -78,14 +78,14 @@
             android:id="@+id/btnUseLocation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Mevcut Konumumu Kullan"
+            android:text="@string/use_current_location"
             android:layout_marginBottom="12dp" />
 
         <Button
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Mekanı Kaydet"
+            android:text="@string/save_place"
             android:padding="12dp" />
 
     </LinearLayout>

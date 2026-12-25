@@ -11,7 +11,8 @@ public class Review {
     private String comment;
     private String date;
 
-    public Review(String id, String placeId, String username, float rating, String comment, String date) {
+    public Review(String id, String placeId, String username, float rating,
+                  String comment, String date) {
         this.id = id;
         this.placeId = placeId;
         this.username = username;

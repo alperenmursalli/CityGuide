@@ -14,8 +14,8 @@ import com.example.cityguide.model.Place;
 import java.util.ArrayList;
 
 /**
- * Yeni Mekan ve Etkinlik Ekleme Ekranı.
- * Kullanıcıların haritaya yeni nokta veya etkinlik tanımlamasını sağlar.
+ * Add New Place and Event Screen.
+ * Enables users to define new locations or events on the map.
  */
 public class AddPlaceActivity extends AppCompatActivity {
 
@@ -36,15 +36,15 @@ public class AddPlaceActivity extends AppCompatActivity {
         btnUseLocation.setOnClickListener(v -> {
             etLat.setText("38.4556");
             etLng.setText("27.2281");
-            etAddress.setText("Ege Üniversitesi Kampüsü, Bornova/İzmir");
-            Toast.makeText(AddPlaceActivity.this, "Mevcut konum (Ege Kampüs) uygulandı", Toast.LENGTH_SHORT).show();
+            etAddress.setText("Ege University Campus, Bornova/Izmir");
+            Toast.makeText(AddPlaceActivity.this, "Current location applied", Toast.LENGTH_SHORT).show();
         });
 
         btnSave.setOnClickListener(v -> {
             String title = etTitle.getText().toString().trim();
             String category = etCategory.getText().toString().trim();
             if (category.isEmpty()) {
-                category = "Kafe";
+                category = "Cafe";
             }
             String description = etDescription.getText().toString().trim();
             String address = etAddress.getText().toString().trim();
@@ -61,11 +61,11 @@ public class AddPlaceActivity extends AppCompatActivity {
             } catch (NumberFormatException ignored) {}
 
             if (title.isEmpty() || address.isEmpty()) {
-                Toast.makeText(AddPlaceActivity.this, "Lütfen mekan adı ve adres girin", Toast.LENGTH_SHORT).show();
+                Toast.makeText(AddPlaceActivity.this, "Please enter place title and address", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            String addedBy = (MockRepository.currentUser != null) ? MockRepository.currentUser.getUsername() : "Kullanıcı";
+            String addedBy = (MockRepository.currentUser != null) ? MockRepository.currentUser.getUsername() : "User";
             Place newPlace = new Place(
                     String.valueOf(System.currentTimeMillis()),
                     title,
@@ -76,14 +76,14 @@ public class AddPlaceActivity extends AppCompatActivity {
                     "09:00 - 21:00",
                     5.0f,
                     android.R.drawable.ic_menu_gallery,
-                    description.isEmpty() ? "Kullanıcı tarafından eklenen yeni mekan." : description,
+                    description.isEmpty() ? "New place added by user." : description,
                     new ArrayList<>(),
                     false,
                     addedBy
             );
 
             MockRepository.addPlace(newPlace);
-            Toast.makeText(AddPlaceActivity.this, "Mekan başarıyla eklendi!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(AddPlaceActivity.this, "Place added successfully!", Toast.LENGTH_SHORT).show();
             finish();
         });
     }

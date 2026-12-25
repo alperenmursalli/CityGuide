@@ -27,7 +27,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Mekan ara..."
+                android:hint="@string/search_hint"
                 android:padding="10dp"
                 android:background="@android:drawable/editbox_background_normal"
                 android:inputType="text" />
@@ -36,7 +36,7 @@
                 android:id="@+id/btnSaved"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Favoriler"
+                android:text="@string/favorites"
                 android:layout_marginStart="8dp" />
         </LinearLayout>
 
@@ -58,35 +58,35 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Tümü" />
+                    android:text="@string/all" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipCafe"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Kafe" />
+                    android:text="@string/cafe" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipStudy"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Çalışma Alanı" />
+                    android:text="@string/study" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipConcert"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Konser" />
+                    android:text="@string/concert" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipExhibition"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Sergi" />
+                    android:text="@string/exhibition" />
 
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
@@ -112,7 +112,7 @@
                 android:id="@+id/tvPlaceTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Mekan Adı"
+                android:text="Place Name"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -120,7 +120,7 @@
                 android:id="@+id/tvPlaceCategory"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Kategori"
+                android:text="Category"
                 android:textColor="@android:color/darker_gray"
                 android:layout_marginTop="2dp" />
 
@@ -128,14 +128,14 @@
                 android:id="@+id/tvPlaceAddress"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Adres"
+                android:text="Address"
                 android:layout_marginTop="4dp" />
 
             <Button
                 android:id="@+id/btnDetails"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Detayları Gör ve Yorum Yap"
+                android:text="View Details &amp; Review"
                 android:layout_marginTop="12dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
@@ -147,7 +147,7 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="24dp"
         android:layout_marginBottom="90dp"
-        android:contentDescription="Mekan Ekle"
+        android:contentDescription="@string/add_place"
         android:src="@android:drawable/ic_input_add" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -15,7 +15,7 @@
             android:layout_height="wrap_content"
             android:textSize="24sp"
             android:textStyle="bold"
-            android:text="Mekan Adı" />
+            android:text="Place Title" />
 
         <TextView
             android:id="@+id/tvCategoryRating"
@@ -24,7 +24,7 @@
             android:textSize="16sp"
             android:textColor="@android:color/darker_gray"
             android:layout_marginTop="4dp"
-            android:text="Kategori • ⭐ 0.0" />
+            android:text="Category • ⭐ 0.0" />
 
         <TextView
             android:id="@+id/tvAddress"
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:textSize="14sp"
             android:layout_marginTop="8dp"
-            android:text="Adres" />
+            android:text="Address" />
 
         <TextView
             android:id="@+id/tvHours"
@@ -40,7 +40,7 @@
             android:layout_height="wrap_content"
             android:textSize="14sp"
             android:layout_marginTop="4dp"
-            android:text="Çalışma Saatleri" />
+            android:text="Working Hours" />
 
         <TextView
             android:id="@+id/tvDescription"
@@ -48,7 +48,7 @@
             android:layout_height="wrap_content"
             android:textSize="14sp"
             android:layout_marginTop="8dp"
-            android:text="Açıklama" />
+            android:text="Description" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -61,14 +61,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Yol Tarifi Al" />
+                android:text="@string/get_directions" />
 
             <Button
                 android:id="@+id/btnShare"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Paylaş"
+                android:text="@string/share"
                 android:layout_marginStart="8dp" />
         </LinearLayout>
 
@@ -76,7 +76,7 @@
             android:id="@+id/btnFavorite"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Favorilere Ekle"
+            android:text="@string/add_to_favorites"
             android:layout_marginTop="8dp"
             style="?attr/materialButtonOutlinedStyle" />
 
@@ -90,7 +90,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Yorumlar ve Değerlendirmeler"
+            android:text="@string/reviews_and_ratings"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -105,7 +105,7 @@
             android:id="@+id/etRating"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Puan (1 - 5)"
+            android:hint="@string/rating_hint"
             android:inputType="numberDecimal"
             android:layout_marginTop="16dp" />
 
@@ -113,7 +113,7 @@
             android:id="@+id/etComment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Yorumunuzu yazın..."
+            android:hint="@string/comment_hint"
             android:inputType="text"
             android:layout_marginTop="8dp" />
 
@@ -121,7 +121,7 @@
             android:id="@+id/btnAddReview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Yorum Gönder"
+            android:text="@string/send_comment"
             android:layout_marginTop="12dp" />
 
     </LinearLayout>

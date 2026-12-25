@@ -22,9 +22,9 @@ import com.example.cityguide.model.Review;
 import java.util.Locale;
 
 /**
- * Mekan/Etkinlik Detay Ekranı.
- * Ortalama puan, adres, çalışma saatleri, implicit intent ile harita yol tarifi & paylaşım
- * ve yorum/puan ekleme işlevlerini sunar.
+ * Place / Event Detail Screen.
+ * Displays average rating, address, working hours, implicit intent map navigation & sharing,
+ * and review submission capabilities.
  */
 public class PlaceDetailActivity extends AppCompatActivity {
 
@@ -48,7 +48,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
         }
 
         if (found == null) {
-            Toast.makeText(this, "Mekan bulunamadı", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Place not found", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -69,8 +69,8 @@ public class PlaceDetailActivity extends AppCompatActivity {
 
         tvTitle.setText(place.getTitle());
         tvCategoryRating.setText(String.format(Locale.US, "%s • ⭐ %.1f", place.getCategory(), place.getRating()));
-        tvAddress.setText(String.format("Adres: %s", place.getAddress()));
-        tvHours.setText(String.format("Çalışma Saatleri: %s", place.getWorkingHours()));
+        tvAddress.setText(String.format("Address: %s", place.getAddress()));
+        tvHours.setText(String.format("Working Hours: %s", place.getWorkingHours()));
         tvDescription.setText(place.getDescription());
 
         updateFavoriteButton();
@@ -78,10 +78,10 @@ public class PlaceDetailActivity extends AppCompatActivity {
         btnFavorite.setOnClickListener(v -> {
             MockRepository.toggleFavorite(place.getId());
             updateFavoriteButton();
-            Toast.makeText(PlaceDetailActivity.this, place.isFavorite() ? "Favorilere eklendi" : "Favorilerden çıkarıldı", Toast.LENGTH_SHORT).show();
+            Toast.makeText(PlaceDetailActivity.this, place.isFavorite() ? "Added to favorites" : "Removed from favorites", Toast.LENGTH_SHORT).show();
         });
 
-        // Implicit Intent: Yol Tarifi Al (Google Maps)
+        // Implicit Intent: Get Directions (Google Maps)
         btnDirections.setOnClickListener(v -> {
             Uri gmmIntentUri = Uri.parse("geo:" + place.getLatitude() + "," + place.getLongitude() + "?q=" + Uri.encode(place.getTitle()));
             Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
@@ -99,14 +99,14 @@ public class PlaceDetailActivity extends AppCompatActivity {
             }
         });
 
-        // Implicit Intent: Veri Paylaşımı (WhatsApp, Email vb.)
+        // Implicit Intent: Data Sharing (ACTION_SEND)
         btnShare.setOnClickListener(v -> {
-            String shareText = "Şehir Rehberi Önerisi:\n*" + place.getTitle() + "*\n" + place.getDescription() + "\nAdres: " + place.getAddress() + "\nPuan: ⭐ " + place.getRating();
+            String shareText = "City Guide Recommendation:\n*" + place.getTitle() + "*\n" + place.getDescription() + "\nAddress: " + place.getAddress() + "\nRating: ⭐ " + place.getRating();
             Intent sendIntent = new Intent();
             sendIntent.setAction(Intent.ACTION_SEND);
             sendIntent.putExtra(Intent.EXTRA_TEXT, shareText);
             sendIntent.setType("text/plain");
-            Intent shareIntent = Intent.createChooser(sendIntent, "Mekanı Paylaş");
+            Intent shareIntent = Intent.createChooser(sendIntent, "Share Place");
             startActivity(shareIntent);
         });
 
@@ -125,33 +125,33 @@ public class PlaceDetailActivity extends AppCompatActivity {
             }
 
             if (rating < 1.0f || rating > 5.0f) {
-                Toast.makeText(PlaceDetailActivity.this, "Puan 1 ile 5 arasında olmalıdır", Toast.LENGTH_SHORT).show();
+                Toast.makeText(PlaceDetailActivity.this, "Rating must be between 1 and 5", Toast.LENGTH_SHORT).show();
                 return;
             }
             if (comment.isEmpty()) {
-                Toast.makeText(PlaceDetailActivity.this, "Lütfen yorum yazın", Toast.LENGTH_SHORT).show();
+                Toast.makeText(PlaceDetailActivity.this, "Please enter a comment", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            String username = (MockRepository.currentUser != null) ? MockRepository.currentUser.getUsername() : "Misafir";
+            String username = (MockRepository.currentUser != null) ? MockRepository.currentUser.getUsername() : "Guest";
             Review newReview = new Review(
                     String.valueOf(System.currentTimeMillis()),
                     place.getId(),
                     username,
                     rating,
                     comment,
-                    "Bugün"
+                    "Today"
             );
             MockRepository.addReview(place.getId(), newReview);
             etRating.setText("");
             etComment.setText("");
             loadReviews();
-            Toast.makeText(PlaceDetailActivity.this, "Yorumunuz eklendi", Toast.LENGTH_SHORT).show();
+            Toast.makeText(PlaceDetailActivity.this, "Your review has been added", Toast.LENGTH_SHORT).show();
         });
     }
 
     private void updateFavoriteButton() {
-        btnFavorite.setText(place.isFavorite() ? "Favorilerden Çıkar" : "Favorilere Ekle");
+        btnFavorite.setText(place.isFavorite() ? "Remove from Favorites" : "Add to Favorites");
     }
 
     private void loadReviews() {

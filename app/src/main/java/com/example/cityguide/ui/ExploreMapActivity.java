@@ -20,7 +20,6 @@ import androidx.core.content.ContextCompat;
 import com.example.cityguide.R;
 import com.example.cityguide.data.MockRepository;
 import com.example.cityguide.model.Place;
-import com.google.android.material.chip.Chip;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import org.osmdroid.config.Configuration;
@@ -36,9 +35,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Keşfet - Harita Görünümü Ekranı.
- * OpenStreetMap (osmdroid) ve GPS konum servisi ile mekanları haritada gösterir,
- * arama ve kategori filtrelemesi sunar.
+ * Explore - Map View Screen.
+ * Renders nearby places on OpenStreetMap (osmdroid) with GPS location services,
+ * live search, and category chip filtering.
  */
 public class ExploreMapActivity extends AppCompatActivity {
 
@@ -49,14 +48,11 @@ public class ExploreMapActivity extends AppCompatActivity {
     private TextView tvPlaceTitle;
     private TextView tvPlaceCategory;
     private TextView tvPlaceAddress;
-    private Button btnDetails;
     private EditText etSearch;
-    private Button btnSaved;
-    private FloatingActionButton fabAdd;
 
     private Place selectedPlace = null;
     private final List<Marker> markers = new ArrayList<>();
-    private String currentCategoryFilter = "Tümü";
+    private String currentCategoryFilter = "All";
     private String searchQuery = "";
     private MyLocationNewOverlay locationOverlay = null;
 
@@ -72,10 +68,10 @@ public class ExploreMapActivity extends AppCompatActivity {
         tvPlaceTitle = findViewById(R.id.tvPlaceTitle);
         tvPlaceCategory = findViewById(R.id.tvPlaceCategory);
         tvPlaceAddress = findViewById(R.id.tvPlaceAddress);
-        btnDetails = findViewById(R.id.btnDetails);
+        Button btnDetails = findViewById(R.id.btnDetails);
         etSearch = findViewById(R.id.etSearch);
-        btnSaved = findViewById(R.id.btnSaved);
-        fabAdd = findViewById(R.id.fabAdd);
+        Button btnSaved = findViewById(R.id.btnSaved);
+        FloatingActionButton fabAdd = findViewById(R.id.fabAdd);
 
         mapView.setTileSource(TileSourceFactory.MAPNIK);
         mapView.setMultiTouchControls(true);
@@ -156,7 +152,9 @@ public class ExploreMapActivity extends AppCompatActivity {
 
         List<Place> filtered = new ArrayList<>();
         for (Place place : MockRepository.places) {
-            boolean matchesCategory = currentCategoryFilter.equals("Tümü") || place.getCategory().equalsIgnoreCase(currentCategoryFilter);
+            boolean matchesCategory = currentCategoryFilter.equalsIgnoreCase("All") ||
+                    currentCategoryFilter.equalsIgnoreCase("Tümü") ||
+                    place.getCategory().equalsIgnoreCase(currentCategoryFilter);
             boolean matchesSearch = place.getTitle().toLowerCase(Locale.ROOT).contains(searchQuery.toLowerCase(Locale.ROOT)) ||
                     place.getDescription().toLowerCase(Locale.ROOT).contains(searchQuery.toLowerCase(Locale.ROOT));
             if (matchesCategory && matchesSearch) {
@@ -168,7 +166,7 @@ public class ExploreMapActivity extends AppCompatActivity {
             Marker marker = new Marker(mapView);
             marker.setPosition(new GeoPoint(place.getLatitude(), place.getLongitude()));
             marker.setTitle(place.getTitle());
-            marker.setSnippet(place.getCategory() + " - Puan: " + place.getRating());
+            marker.setSnippet(place.getCategory() + " - Rating: " + place.getRating());
             marker.setOnMarkerClickListener((m, mapView1) -> {
                 selectedPlace = place;
                 showSummaryCard(place);
@@ -189,11 +187,11 @@ public class ExploreMapActivity extends AppCompatActivity {
     }
 
     private void setupChips() {
-        findViewById(R.id.chipAll).setOnClickListener(v -> { currentCategoryFilter = "Tümü"; loadMarkers(); });
-        findViewById(R.id.chipCafe).setOnClickListener(v -> { currentCategoryFilter = "Kafe"; loadMarkers(); });
-        findViewById(R.id.chipStudy).setOnClickListener(v -> { currentCategoryFilter = "Çalışma Alanı"; loadMarkers(); });
-        findViewById(R.id.chipConcert).setOnClickListener(v -> { currentCategoryFilter = "Konser"; loadMarkers(); });
-        findViewById(R.id.chipExhibition).setOnClickListener(v -> { currentCategoryFilter = "Sergi"; loadMarkers(); });
+        findViewById(R.id.chipAll).setOnClickListener(v -> { currentCategoryFilter = "All"; loadMarkers(); });
+        findViewById(R.id.chipCafe).setOnClickListener(v -> { currentCategoryFilter = "Cafe"; loadMarkers(); });
+        findViewById(R.id.chipStudy).setOnClickListener(v -> { currentCategoryFilter = "Study Area"; loadMarkers(); });
+        findViewById(R.id.chipConcert).setOnClickListener(v -> { currentCategoryFilter = "Concert"; loadMarkers(); });
+        findViewById(R.id.chipExhibition).setOnClickListener(v -> { currentCategoryFilter = "Exhibition"; loadMarkers(); });
     }
 
     private void setupSearch() {

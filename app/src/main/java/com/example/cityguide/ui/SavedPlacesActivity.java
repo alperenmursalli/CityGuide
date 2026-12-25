@@ -18,8 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Favori ve Eklenen Mekanlar Ekranı.
- * Kullanıcının favorilediği ve sisteme eklediği mekanları listeler.
+ * Saved & Favorite Places Screen.
+ * Lists places bookmarked by the user or registered to the system.
  */
 public class SavedPlacesActivity extends AppCompatActivity {
 

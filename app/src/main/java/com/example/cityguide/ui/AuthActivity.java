@@ -13,8 +13,8 @@ import com.example.cityguide.data.MockRepository;
 import com.example.cityguide.model.User;
 
 /**
- * Kullanıcı Giriş ve Kayıt Ekranı.
- * Kullanıcı doğrulaması ve yeni hesap kayıt işlemlerini gerçekleştirir.
+ * User Authentication & Registration Screen.
+ * Handles user verification and new account registration procedures.
  */
 public class AuthActivity extends AppCompatActivity {
 
@@ -33,7 +33,7 @@ public class AuthActivity extends AppCompatActivity {
             String password = etPassword.getText().toString().trim();
 
             if (username.isEmpty() || password.isEmpty()) {
-                Toast.makeText(AuthActivity.this, "Lütfen tüm alanları doldurun", Toast.LENGTH_SHORT).show();
+                Toast.makeText(AuthActivity.this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -47,11 +47,11 @@ public class AuthActivity extends AppCompatActivity {
 
             if (found != null) {
                 MockRepository.currentUser = found;
-                Toast.makeText(AuthActivity.this, "Giriş Başarılı: " + username, Toast.LENGTH_SHORT).show();
+                Toast.makeText(AuthActivity.this, "Login Successful: " + username, Toast.LENGTH_SHORT).show();
                 startActivity(new Intent(AuthActivity.this, ExploreMapActivity.class));
                 finish();
             } else {
-                Toast.makeText(AuthActivity.this, "Kullanıcı adı veya şifre hatalı", Toast.LENGTH_SHORT).show();
+                Toast.makeText(AuthActivity.this, "Invalid username or password", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -60,7 +60,7 @@ public class AuthActivity extends AppCompatActivity {
             String password = etPassword.getText().toString().trim();
 
             if (username.isEmpty() || password.isEmpty()) {
-                Toast.makeText(AuthActivity.this, "Kayıt için kullanıcı adı ve şifre gerekli", Toast.LENGTH_SHORT).show();
+                Toast.makeText(AuthActivity.this, "Username and password required for registration", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -73,12 +73,12 @@ public class AuthActivity extends AppCompatActivity {
             }
 
             if (existing != null) {
-                Toast.makeText(AuthActivity.this, "Bu kullanıcı adı zaten alınmış", Toast.LENGTH_SHORT).show();
+                Toast.makeText(AuthActivity.this, "This username is already taken", Toast.LENGTH_SHORT).show();
             } else {
                 User newUser = new User(String.valueOf(System.currentTimeMillis()), username, username + "@example.com", password);
                 MockRepository.users.add(newUser);
                 MockRepository.currentUser = newUser;
-                Toast.makeText(AuthActivity.this, "Kayıt olundu ve giriş yapıldı: " + username, Toast.LENGTH_SHORT).show();
+                Toast.makeText(AuthActivity.this, "Registered and logged in: " + username, Toast.LENGTH_SHORT).show();
                 startActivity(new Intent(AuthActivity.this, ExploreMapActivity.class));
                 finish();
             }

@@ -9,7 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Uygulamanın bellek içi (in-memory) veri deposu ve mock repository katmanı.
+ * In-memory repository layer managing data persistence and mock objects.
  */
 public class MockRepository {
 
@@ -23,64 +23,64 @@ public class MockRepository {
     public static List<Place> places = new ArrayList<>(Arrays.asList(
             new Place(
                     "1",
-                    "Kampus Kafe",
-                    "Kafe",
+                    "Campus Cafe",
+                    "Cafe",
                     38.4556,
                     27.2281,
-                    "Ege Üniversitesi Kampüsü, Bornova/İzmir",
+                    "Ege University Campus, Bornova/Izmir",
                     "08:00 - 22:00",
                     4.5f,
                     android.R.drawable.ic_menu_gallery,
-                    "Öğrencilerin buluşma noktası, harika kahveler ve sıcak ortam.",
+                    "Student meeting point with great coffee and warm atmosphere.",
                     new ArrayList<>(Arrays.asList(
-                            new Review("r1", "1", "alperen", 5.0f, "Kahveleri muhteşem!", "2026-12-01")
+                            new Review("r1", "1", "alperen", 5.0f, "Amazing coffee!", "2026-12-01")
                     )),
                     true,
                     "Admin"
             ),
             new Place(
                     "2",
-                    "Merkezi Kütüphane Çalışma Salonu",
-                    "Çalışma Alanı",
+                    "Central Library Study Hall",
+                    "Study Area",
                     38.4570,
                     27.2250,
-                    "Merkez Kütüphane, Bornova/İzmir",
+                    "Central Library, Bornova/Izmir",
                     "07:00 - 23:00",
                     4.8f,
                     android.R.drawable.ic_menu_agenda,
-                    "Sessiz, geniş çalışma masaları ve hızlı internet.",
+                    "Quiet environment with spacious desks and fast Wi-Fi.",
                     new ArrayList<>(Arrays.asList(
-                            new Review("r2", "2", "oguzhan", 5.0f, "Çok sessiz ve verimli bir ortam.", "2026-12-02")
+                            new Review("r2", "2", "oguzhan", 5.0f, "Very quiet and productive space.", "2026-12-02")
                     )),
                     false,
                     "Admin"
             ),
             new Place(
                     "3",
-                    "Kampüs Konser Alanı",
-                    "Konser",
+                    "Campus Concert Grounds",
+                    "Concert",
                     38.4530,
                     27.2300,
-                    "Kültür Merkezi Önü, Bornova/İzmir",
+                    "In front of Cultural Center, Bornova/Izmir",
                     "18:00 - 23:30",
                     4.2f,
                     android.R.drawable.ic_media_play,
-                    "Yıl sonu şenlikleri ve canlı müzik etkinliklerinin merkezi.",
+                    "Center of year-end festivals and live music events.",
                     new ArrayList<>(),
                     false,
                     "Admin"
             ),
             new Place(
                     "4",
-                    "Güzel Sanatlar Sergi Salonu",
-                    "Sergi",
+                    "Fine Arts Exhibition Hall",
+                    "Exhibition",
                     38.4545,
                     27.2265,
-                    "Sanat Fakültesi, Bornova/İzmir",
+                    "Faculty of Fine Arts, Bornova/Izmir",
                     "09:00 - 17:00",
                     4.6f,
                     android.R.drawable.ic_menu_slideshow,
-                    "Öğrenci ve akademisyenlerin resim ve heykel sergileri.",
+                    "Art and sculpture exhibitions by students and faculty.",
                     new ArrayList<>(),
                     true,
                     "Admin"
