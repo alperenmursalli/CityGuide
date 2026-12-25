@@ -6,8 +6,12 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import java.io.File;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -50,6 +54,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
         }
         place = found;
 
+        ImageView ivPhoto = findViewById(R.id.ivPhoto);
         TextView tvTitle = findViewById(R.id.tvTitle);
         tvCategoryRating = findViewById(R.id.tvCategoryRating);
         TextView tvAddress = findViewById(R.id.tvAddress);
@@ -59,9 +64,16 @@ public class PlaceDetailActivity extends AppCompatActivity {
         Button btnShare = findViewById(R.id.btnShare);
         btnFavorite = findViewById(R.id.btnFavorite);
         rvReviews = findViewById(R.id.rvReviews);
-        EditText etRating = findViewById(R.id.etRating);
+        RatingBar ratingBar = findViewById(R.id.ratingBar);
         EditText etComment = findViewById(R.id.etComment);
         Button btnAddReview = findViewById(R.id.btnAddReview);
+
+        // show the user photo if there is one, otherwise the default icon
+        if (place.getImageUri() != null && !place.getImageUri().isEmpty()) {
+            ivPhoto.setImageURI(Uri.fromFile(new File(place.getImageUri())));
+        } else {
+            ivPhoto.setImageResource(android.R.drawable.ic_menu_gallery);
+        }
 
         tvTitle.setText(place.getTitle());
         tvCategoryRating.setText(String.format(Locale.US, "%s • ⭐ %.1f", place.getCategory(), place.getRating()));
@@ -112,18 +124,11 @@ public class PlaceDetailActivity extends AppCompatActivity {
 
         // add review
         btnAddReview.setOnClickListener(v -> {
-            String ratingStr = etRating.getText().toString().trim();
+            float rating = ratingBar.getRating();
             String comment = etComment.getText().toString().trim();
 
-            float rating;
-            try {
-                rating = Float.parseFloat(ratingStr);
-            } catch (NumberFormatException e) {
-                rating = 5.0f;
-            }
-
-            if (rating < 1.0f || rating > 5.0f) {
-                Toast.makeText(PlaceDetailActivity.this, "rating must be between 1 and 5", Toast.LENGTH_SHORT).show();
+            if (rating < 1.0f) {
+                Toast.makeText(PlaceDetailActivity.this, "please select at least 1 star", Toast.LENGTH_SHORT).show();
                 return;
             }
             if (comment.isEmpty()) {
@@ -141,7 +146,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
                     "Today"
             );
             MockRepository.addReview(place.getId(), newReview);
-            etRating.setText("");
+            ratingBar.setRating(5.0f);
             etComment.setText("");
             loadReviews();
             Toast.makeText(PlaceDetailActivity.this, "review added", Toast.LENGTH_SHORT).show();

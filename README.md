@@ -21,7 +21,7 @@ CityGuide is an Android application built in **Java** that enables users to disc
    - Comprehensive place details, working hours, and average rating.
    - **Implicit Intent:** Navigation via Google Maps (`geo:lat,lng`).
    - **Implicit Intent:** Social sharing (`ACTION_SEND`).
-   - 1–5 star rating system and dynamic RecyclerView review list.
+   - 1-5 star rating system and dynamic RecyclerView review list.
 
 4. **➕ Add Place Screen (`AddPlaceActivity`)**
    - Quick "Use My Current Location" auto-fill button.

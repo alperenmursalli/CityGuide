@@ -14,6 +14,7 @@ public class Place {
     private String workingHours;
     private float rating;
     private int imageRes;
+    private String imageUri;
     private String description;
     private List<Review> reviews;
     private boolean isFavorite;
@@ -47,6 +48,8 @@ public class Place {
     public void setRating(float rating) { this.rating = rating; }
     public String getWorkingHours() { return workingHours; }
     public String getDescription() { return description; }
+    public String getImageUri() { return imageUri; }
+    public void setImageUri(String imageUri) { this.imageUri = imageUri; }
     public List<Review> getReviews() { return reviews; }
     public boolean isFavorite() { return isFavorite; }
     public void setFavorite(boolean favorite) { isFavorite = favorite; }

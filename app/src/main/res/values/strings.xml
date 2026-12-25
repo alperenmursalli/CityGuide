@@ -13,6 +13,8 @@
     <string name="concert">Concert</string>
     <string name="exhibition">Exhibition</string>
     <string name="add_place">Add Place</string>
+    <string name="my_location">My Location</string>
+    <string name="location_not_available">Location not available yet</string>
     <string name="get_directions">Get Directions</string>
     <string name="share">Share</string>
     <string name="add_to_favorites">Add to Favorites</string>
@@ -32,4 +34,17 @@
     <string name="save_place">Save Place</string>
     <string name="saved_title">My Favorites &amp; Saved Places</string>
     <string name="empty_saved">No favorite or added places found yet.</string>
+    <string name="logout">Log Out</string>
+    <string name="details">Details</string>
+    <string name="your_rating">Your Rating</string>
+    <string name="searching">Searching…</string>
+    <string name="place_not_found">No place found for that search</string>
+    <string name="search_failed">Search failed, check your connection</string>
+    <string name="getting_location">Getting your location…</string>
+    <string name="location_permission_needed">Location permission is required</string>
+    <string name="distance_km">%.1f km away</string>
+    <string name="distance_m">%d m away</string>
+    <string name="long_press_hint">Long-press the map to add a place there</string>
+    <string name="select_photo">Select Photo</string>
+    <string name="photo_saved">Photo added</string>
 </resources>

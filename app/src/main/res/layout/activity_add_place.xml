@@ -74,6 +74,23 @@
                 android:inputType="numberDecimal|numberSigned" />
         </LinearLayout>
 
+        <ImageView
+            android:id="@+id/ivPreview"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:scaleType="centerCrop"
+            android:background="#EEEEEE"
+            android:contentDescription="@string/select_photo"
+            android:visibility="gone"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnSelectPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/select_photo"
+            android:layout_marginBottom="12dp" />
+
         <Button
             android:id="@+id/btnUseLocation"
             android:layout_width="match_parent"

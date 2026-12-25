@@ -1,20 +1,71 @@
 package com.example.cityguide.ui;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.Location;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 import com.example.cityguide.R;
 import com.example.cityguide.data.MockRepository;
 import com.example.cityguide.model.Place;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+import com.google.android.gms.tasks.CancellationTokenSource;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 // add new place screen
 public class AddPlaceActivity extends AppCompatActivity {
+
+    public static final String EXTRA_LAT = "EXTRA_LAT";
+    public static final String EXTRA_LNG = "EXTRA_LNG";
+
+    private static final int REQUEST_LOCATION_PERMISSION = 2001;
+
+    private EditText etLat;
+    private EditText etLng;
+    private EditText etAddress;
+    private ImageView ivPreview;
+    private String savedPhotoPath = null;
+    private FusedLocationProviderClient fusedLocationClient;
+
+    // gallery picker for the place photo
+    private final ActivityResultLauncher<String> photoPicker =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    savedPhotoPath = copyImageToInternal(uri);
+                    if (savedPhotoPath != null) {
+                        ivPreview.setVisibility(View.VISIBLE);
+                        ivPreview.setImageURI(Uri.fromFile(new File(savedPhotoPath)));
+                        Toast.makeText(this, R.string.photo_saved, Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,19 +75,29 @@ public class AddPlaceActivity extends AppCompatActivity {
         EditText etTitle = findViewById(R.id.etTitle);
         EditText etCategory = findViewById(R.id.etCategory);
         EditText etDescription = findViewById(R.id.etDescription);
-        EditText etAddress = findViewById(R.id.etAddress);
-        EditText etLat = findViewById(R.id.etLat);
-        EditText etLng = findViewById(R.id.etLng);
+        etAddress = findViewById(R.id.etAddress);
+        etLat = findViewById(R.id.etLat);
+        etLng = findViewById(R.id.etLng);
+        ivPreview = findViewById(R.id.ivPreview);
+        Button btnSelectPhoto = findViewById(R.id.btnSelectPhoto);
         Button btnUseLocation = findViewById(R.id.btnUseLocation);
         Button btnSave = findViewById(R.id.btnSave);
 
-        // fill current location coordinates
-        btnUseLocation.setOnClickListener(v -> {
-            etLat.setText("38.4556");
-            etLng.setText("27.2281");
-            etAddress.setText("Ege University Campus, Bornova/Izmir");
-            Toast.makeText(AddPlaceActivity.this, "current location applied", Toast.LENGTH_SHORT).show();
-        });
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+
+        btnSelectPhoto.setOnClickListener(v -> photoPicker.launch("image/*"));
+
+        // if opened from a long-press on the map, fill the coordinates and find the address
+        if (getIntent().hasExtra(EXTRA_LAT) && getIntent().hasExtra(EXTRA_LNG)) {
+            double lat = getIntent().getDoubleExtra(EXTRA_LAT, 0);
+            double lng = getIntent().getDoubleExtra(EXTRA_LNG, 0);
+            etLat.setText(String.valueOf(lat));
+            etLng.setText(String.valueOf(lng));
+            reverseGeocode(lat, lng);
+        }
+
+        // read the real device location instead of hardcoded coordinates
+        btnUseLocation.setOnClickListener(v -> useCurrentLocation());
 
         // save place button
         btnSave.setOnClickListener(v -> {
@@ -80,10 +141,91 @@ public class AddPlaceActivity extends AppCompatActivity {
                     false,
                     addedBy
             );
+            newPlace.setImageUri(savedPhotoPath);
 
             MockRepository.addPlace(newPlace);
             Toast.makeText(AddPlaceActivity.this, "place added successfully!", Toast.LENGTH_SHORT).show();
             finish();
         });
+    }
+
+    // copy the picked image into app storage so it survives after the picker uri expires
+    private String copyImageToInternal(Uri uri) {
+        File outFile = new File(getFilesDir(), "place_" + System.currentTimeMillis() + ".jpg");
+        try (InputStream in = getContentResolver().openInputStream(uri);
+             OutputStream out = new FileOutputStream(outFile)) {
+            if (in == null) {
+                return null;
+            }
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                out.write(buffer, 0, read);
+            }
+            return outFile.getAbsolutePath();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void useCurrentLocation() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
+                    REQUEST_LOCATION_PERMISSION);
+            return;
+        }
+        Toast.makeText(this, R.string.getting_location, Toast.LENGTH_SHORT).show();
+        try {
+            fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, new CancellationTokenSource().getToken())
+                    .addOnSuccessListener(this::applyLocation)
+                    .addOnFailureListener(e ->
+                            Toast.makeText(this, R.string.location_not_available, Toast.LENGTH_SHORT).show());
+        } catch (SecurityException e) {
+            Toast.makeText(this, R.string.location_permission_needed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void applyLocation(Location location) {
+        if (location == null) {
+            Toast.makeText(this, R.string.location_not_available, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        etLat.setText(String.valueOf(location.getLatitude()));
+        etLng.setText(String.valueOf(location.getLongitude()));
+        reverseGeocode(location.getLatitude(), location.getLongitude());
+    }
+
+    // turn coordinates into a human-readable address (off the main thread)
+    private void reverseGeocode(double lat, double lng) {
+        Handler main = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            String addressLine = null;
+            try {
+                Geocoder geocoder = new Geocoder(this, Locale.getDefault());
+                List<Address> addresses = geocoder.getFromLocation(lat, lng, 1);
+                if (addresses != null && !addresses.isEmpty()) {
+                    addressLine = addresses.get(0).getAddressLine(0);
+                }
+            } catch (Exception ignored) {
+            }
+            final String finalAddress = addressLine;
+            main.post(() -> {
+                if (finalAddress != null && etAddress.getText().toString().trim().isEmpty()) {
+                    etAddress.setText(finalAddress);
+                }
+            });
+        }).start();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_LOCATION_PERMISSION && grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            useCurrentLocation();
+        } else if (requestCode == REQUEST_LOCATION_PERMISSION) {
+            Toast.makeText(this, R.string.location_permission_needed, Toast.LENGTH_SHORT).show();
+        }
     }
 }

@@ -18,6 +18,16 @@ public class AuthActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Already logged in from a previous session? Skip straight to the map.
+        User session = MockRepository.getLoggedInUser();
+        if (session != null) {
+            MockRepository.currentUser = session;
+            startActivity(new Intent(AuthActivity.this, ExploreMapActivity.class));
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_auth);
 
         EditText etUsername = findViewById(R.id.etUsername);
@@ -44,7 +54,7 @@ public class AuthActivity extends AppCompatActivity {
             }
 
             if (found != null) {
-                MockRepository.currentUser = found;
+                MockRepository.setLoggedIn(found);
                 Toast.makeText(AuthActivity.this, "login success: " + username, Toast.LENGTH_SHORT).show();
                 startActivity(new Intent(AuthActivity.this, ExploreMapActivity.class));
                 finish();
@@ -75,8 +85,8 @@ public class AuthActivity extends AppCompatActivity {
                 Toast.makeText(AuthActivity.this, "username already taken", Toast.LENGTH_SHORT).show();
             } else {
                 User newUser = new User(String.valueOf(System.currentTimeMillis()), username, username + "@example.com", password);
-                MockRepository.users.add(newUser);
-                MockRepository.currentUser = newUser;
+                MockRepository.addUser(newUser);
+                MockRepository.setLoggedIn(newUser);
                 Toast.makeText(AuthActivity.this, "registered: " + username, Toast.LENGTH_SHORT).show();
                 startActivity(new Intent(AuthActivity.this, ExploreMapActivity.class));
                 finish();

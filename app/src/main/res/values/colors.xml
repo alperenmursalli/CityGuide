@@ -2,4 +2,11 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- category pin colors -->
+    <color name="pin_cafe">#D2691E</color>
+    <color name="pin_study">#1565C0</color>
+    <color name="pin_concert">#6A1B9A</color>
+    <color name="pin_exhibition">#2E7D32</color>
+    <color name="pin_default">#C62828</color>
 </resources>

@@ -9,6 +9,15 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <ImageView
+            android:id="@+id/ivPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:scaleType="centerCrop"
+            android:background="#EEEEEE"
+            android:contentDescription="@string/select_photo"
+            android:layout_marginBottom="12dp" />
+
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="match_parent"
@@ -101,13 +110,20 @@
             android:nestedScrollingEnabled="false"
             android:layout_marginTop="8dp" />
 
-        <EditText
-            android:id="@+id/etRating"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:hint="@string/rating_hint"
-            android:inputType="numberDecimal"
+            android:text="@string/your_rating"
             android:layout_marginTop="16dp" />
+
+        <RatingBar
+            android:id="@+id/ratingBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:numStars="5"
+            android:stepSize="1.0"
+            android:rating="5"
+            android:layout_marginTop="4dp" />
 
         <EditText
             android:id="@+id/etComment"
