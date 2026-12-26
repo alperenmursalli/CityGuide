@@ -14,14 +14,14 @@ import com.example.cityguide.model.Place;
 import java.util.List;
 import java.util.Locale;
 
-// adapter for saved places list
+// recyclerview adapter for the saved places list, one row is item_place.xml
 public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.ViewHolder> {
 
     public interface OnPlaceClickListener {
         void onPlaceClick(Place place);
     }
 
-    private final List<Place> places;
+    private List<Place> places;
     private final OnPlaceClickListener listener;
 
     public PlaceAdapter(List<Place> places, OnPlaceClickListener listener) {
@@ -29,6 +29,12 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.ViewHolder> 
         this.listener = listener;
     }
 
+    // activity gives the new list and then calls notifyDataSetChanged()
+    public void setPlaces(List<Place> places) {
+        this.places = places;
+    }
+
+    // keeps the views of one row so findViewById runs only once
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvTitle;
         TextView tvCategoryRating;
@@ -42,6 +48,7 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.ViewHolder> 
         }
     }
 
+    // new row from item_place.xml
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -49,10 +56,12 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.ViewHolder> 
         return new ViewHolder(view);
     }
 
+    // fill the row with the place at this position
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Place place = places.get(position);
         holder.tvTitle.setText(place.getTitle());
+        // Locale.US so the number has a dot not a comma
         holder.tvCategoryRating.setText(String.format(Locale.US, "%s • ⭐ %.1f", place.getCategory(), place.getRating()));
         holder.tvAddress.setText(place.getAddress());
         holder.itemView.setOnClickListener(v -> {

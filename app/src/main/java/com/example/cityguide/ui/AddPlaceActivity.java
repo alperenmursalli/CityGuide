@@ -39,7 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-// add new place screen
+// add place screen, opens from the + button or a long press on the map
 public class AddPlaceActivity extends AppCompatActivity {
 
     public static final String EXTRA_LAT = "EXTRA_LAT";
@@ -54,7 +54,7 @@ public class AddPlaceActivity extends AppCompatActivity {
     private String savedPhotoPath = null;
     private FusedLocationProviderClient fusedLocationClient;
 
-    // gallery picker for the place photo
+    // opens the gallery and gives back the picked image
     private final ActivityResultLauncher<String> photoPicker =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) {
@@ -87,7 +87,7 @@ public class AddPlaceActivity extends AppCompatActivity {
 
         btnSelectPhoto.setOnClickListener(v -> photoPicker.launch("image/*"));
 
-        // if opened from a long-press on the map, fill the coordinates and find the address
+        // coming from a long press, fill the coordinates and find the address
         if (getIntent().hasExtra(EXTRA_LAT) && getIntent().hasExtra(EXTRA_LNG)) {
             double lat = getIntent().getDoubleExtra(EXTRA_LAT, 0);
             double lng = getIntent().getDoubleExtra(EXTRA_LNG, 0);
@@ -96,10 +96,8 @@ public class AddPlaceActivity extends AppCompatActivity {
             reverseGeocode(lat, lng);
         }
 
-        // read the real device location instead of hardcoded coordinates
         btnUseLocation.setOnClickListener(v -> useCurrentLocation());
 
-        // save place button
         btnSave.setOnClickListener(v -> {
             String title = etTitle.getText().toString().trim();
             String category = etCategory.getText().toString().trim();
@@ -109,6 +107,7 @@ public class AddPlaceActivity extends AppCompatActivity {
             String description = etDescription.getText().toString().trim();
             String address = etAddress.getText().toString().trim();
 
+            // campus is the default if the boxes are empty or wrong
             double lat = 38.4556;
             double lng = 27.2281;
 
@@ -149,7 +148,7 @@ public class AddPlaceActivity extends AppCompatActivity {
         });
     }
 
-    // copy the picked image into app storage so it survives after the picker uri expires
+    // copy the photo into the app folder, the gallery uri stops working later
     private String copyImageToInternal(Uri uri) {
         File outFile = new File(getFilesDir(), "place_" + System.currentTimeMillis() + ".jpg");
         try (InputStream in = getContentResolver().openInputStream(uri);
@@ -168,6 +167,7 @@ public class AddPlaceActivity extends AppCompatActivity {
         }
     }
 
+    // ask for permission first, then get a fresh gps location
     private void useCurrentLocation() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this,
@@ -196,7 +196,8 @@ public class AddPlaceActivity extends AppCompatActivity {
         reverseGeocode(location.getLatitude(), location.getLongitude());
     }
 
-    // turn coordinates into a human-readable address (off the main thread)
+    // coordinates to address with Geocoder, in a new thread because it can be slow
+    // only fills the address box if it is still empty
     private void reverseGeocode(double lat, double lng) {
         Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
@@ -218,6 +219,7 @@ public class AddPlaceActivity extends AppCompatActivity {
         }).start();
     }
 
+    // if allowed try the location again
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);

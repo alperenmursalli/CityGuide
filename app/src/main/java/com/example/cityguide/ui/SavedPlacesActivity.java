@@ -25,11 +25,12 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-// saved places screen
+// list of the favorite places and the places users added, nearest first
 public class SavedPlacesActivity extends AppCompatActivity {
 
     private RecyclerView rvSaved;
     private TextView tvEmpty;
+    private PlaceAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,16 +42,17 @@ public class SavedPlacesActivity extends AppCompatActivity {
         rvSaved.setLayoutManager(new LinearLayoutManager(this));
     }
 
+    // loaded in onResume so changes from the detail screen show up
     @Override
     protected void onResume() {
         super.onResume();
         loadSavedPlaces();
     }
 
-    // load bookmarked or user added places
     private void loadSavedPlaces() {
         List<Place> saved = new ArrayList<>();
         for (Place place : MockRepository.places) {
+            // favorites and places not added by Admin
             if (place.isFavorite() || !place.getAddedBy().equalsIgnoreCase("Admin")) {
                 saved.add(place);
             }
@@ -66,7 +68,7 @@ public class SavedPlacesActivity extends AppCompatActivity {
         }
     }
 
-    // sort the list by distance from the user's last known location (nearest first)
+    // sort by distance with the last known location, without permission just show the list
     private void sortByDistanceThenShow(List<Place> saved) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             showList(saved);
@@ -96,11 +98,18 @@ public class SavedPlacesActivity extends AppCompatActivity {
         }));
     }
 
+    // adapter is made once, after that only the list changes (like updateUI() in the book)
     private void showList(List<Place> saved) {
-        rvSaved.setAdapter(new PlaceAdapter(saved, place -> {
-            Intent intent = new Intent(SavedPlacesActivity.this, PlaceDetailActivity.class);
-            intent.putExtra("PLACE_ID", place.getId());
-            startActivity(intent);
-        }));
+        if (adapter == null) {
+            adapter = new PlaceAdapter(saved, place -> {
+                Intent intent = new Intent(SavedPlacesActivity.this, PlaceDetailActivity.class);
+                intent.putExtra("PLACE_ID", place.getId());
+                startActivity(intent);
+            });
+            rvSaved.setAdapter(adapter);
+        } else {
+            adapter.setPlaces(saved);
+            adapter.notifyDataSetChanged();
+        }
     }
 }

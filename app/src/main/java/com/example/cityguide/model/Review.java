@@ -1,6 +1,6 @@
 package com.example.cityguide.model;
 
-// review model for user ratings and comments
+// one review of a place, a rating from 1 to 5 and a comment
 public class Review {
     private String id;
     private String placeId;
@@ -20,6 +20,7 @@ public class Review {
     }
 
     public String getId() { return id; }
+    public String getPlaceId() { return placeId; }
     public String getUsername() { return username; }
     public float getRating() { return rating; }
     public String getComment() { return comment; }

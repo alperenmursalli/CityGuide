@@ -36,10 +36,10 @@ CityGuide is an Android application built in **Java** that enables users to disc
 
 - **Language:** Java
 - **Min SDK:** 24 (Android 7.0+) | **Target SDK:** 37
-- **Map Engine:** `osmdroid-android` (OpenStreetMap)
+- **Map Engine:** `osmdroid-android` (OpenStreetMap) with MapTiler tiles
 - **Location Services:** `play-services-location` (GPS)
-- **UI Framework:** Material Design 3, XML Layouts, ConstraintLayout, CoordinatorLayout, RecyclerView
-- **Data Layer:** Singleton `MockRepository` (In-memory dataset)
+- **UI Framework:** AppCompat theme, XML Layouts (ConstraintLayout, LinearLayout), hand-made shape drawables, RecyclerView
+- **Data Layer:** Singleton `MockRepository`, saved to SharedPreferences as JSON (org.json)
 
 ---
 

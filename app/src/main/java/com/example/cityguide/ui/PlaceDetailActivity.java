@@ -23,15 +23,18 @@ import com.example.cityguide.data.MockRepository;
 import com.example.cityguide.model.Place;
 import com.example.cityguide.model.Review;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 
-// place detail screen
+// detail screen of one place, the id comes with the PLACE_ID extra
 public class PlaceDetailActivity extends AppCompatActivity {
 
     private Place place;
     private TextView tvCategoryRating;
     private Button btnFavorite;
     private RecyclerView rvReviews;
+    private ReviewAdapter reviewAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,7 +71,6 @@ public class PlaceDetailActivity extends AppCompatActivity {
         EditText etComment = findViewById(R.id.etComment);
         Button btnAddReview = findViewById(R.id.btnAddReview);
 
-        // show the user photo if there is one, otherwise the default icon
         if (place.getImageUri() != null && !place.getImageUri().isEmpty()) {
             ivPhoto.setImageURI(Uri.fromFile(new File(place.getImageUri())));
         } else {
@@ -83,14 +85,15 @@ public class PlaceDetailActivity extends AppCompatActivity {
 
         updateFavoriteButton();
 
-        // toggle favorite
+        // favorite on or off, the repository also saves it
         btnFavorite.setOnClickListener(v -> {
             MockRepository.toggleFavorite(place.getId());
             updateFavoriteButton();
             Toast.makeText(PlaceDetailActivity.this, place.isFavorite() ? "added to favorites" : "removed from favorites", Toast.LENGTH_SHORT).show();
         });
 
-        // implicit intent: get directions
+        // implicit intent with a geo: uri, google maps app or the browser if it is not installed
+        // resolveActivity works on android 11+ because of <queries> in the manifest
         btnDirections.setOnClickListener(v -> {
             Uri gmmIntentUri = Uri.parse("geo:" + place.getLatitude() + "," + place.getLongitude() + "?q=" + Uri.encode(place.getTitle()));
             Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
@@ -108,7 +111,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
             }
         });
 
-        // implicit intent: share place
+        // implicit intent ACTION_SEND, the chooser shows apps like whatsapp or mail
         btnShare.setOnClickListener(v -> {
             String shareText = "City Guide Recommendation:\n*" + place.getTitle() + "*\n" + place.getDescription() + "\nAddress: " + place.getAddress() + "\nRating: ⭐ " + place.getRating();
             Intent sendIntent = new Intent();
@@ -120,13 +123,16 @@ public class PlaceDetailActivity extends AppCompatActivity {
         });
 
         rvReviews.setLayoutManager(new LinearLayoutManager(this));
-        loadReviews();
+        // the adapter gets the same list as the place
+        reviewAdapter = new ReviewAdapter(place.getReviews());
+        rvReviews.setAdapter(reviewAdapter);
+        updateRatingText();
 
-        // add review
         btnAddReview.setOnClickListener(v -> {
             float rating = ratingBar.getRating();
             String comment = etComment.getText().toString().trim();
 
+            // at least 1 star and a comment
             if (rating < 1.0f) {
                 Toast.makeText(PlaceDetailActivity.this, "please select at least 1 star", Toast.LENGTH_SHORT).show();
                 return;
@@ -137,18 +143,21 @@ public class PlaceDetailActivity extends AppCompatActivity {
             }
 
             String username = (MockRepository.currentUser != null) ? MockRepository.currentUser.getUsername() : "Guest";
+            // review with the logged in username and todays date
             Review newReview = new Review(
                     String.valueOf(System.currentTimeMillis()),
                     place.getId(),
                     username,
                     rating,
                     comment,
-                    "Today"
+                    new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date())
             );
             MockRepository.addReview(place.getId(), newReview);
             ratingBar.setRating(5.0f);
             etComment.setText("");
-            loadReviews();
+            // only the new row is added
+            reviewAdapter.notifyItemInserted(place.getReviews().size() - 1);
+            updateRatingText();
             Toast.makeText(PlaceDetailActivity.this, "review added", Toast.LENGTH_SHORT).show();
         });
     }
@@ -157,8 +166,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
         btnFavorite.setText(place.isFavorite() ? "Remove from Favorites" : "Add to Favorites");
     }
 
-    private void loadReviews() {
-        rvReviews.setAdapter(new ReviewAdapter(place.getReviews()));
+    private void updateRatingText() {
         tvCategoryRating.setText(String.format(Locale.US, "%s • ⭐ %.1f", place.getCategory(), place.getRating()));
     }
 }

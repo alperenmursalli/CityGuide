@@ -5,7 +5,7 @@ import android.content.Context;
 
 import com.example.cityguide.data.MockRepository;
 
-// app class, loads saved data when the app starts
+// runs once when the app starts, before any screen opens
 public class CityGuideApp extends Application {
 
     private static Context appContext;
@@ -14,7 +14,7 @@ public class CityGuideApp extends Application {
     public void onCreate() {
         super.onCreate();
         appContext = getApplicationContext();
-        // load places and users from storage
+        // load the saved users and places from shared preferences
         MockRepository.load(appContext);
     }
 

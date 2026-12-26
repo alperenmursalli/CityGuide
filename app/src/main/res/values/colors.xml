@@ -3,6 +3,19 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
+    <!-- theme colors (AppCompat) -->
+    <color name="colorPrimary">#6750A4</color>
+    <color name="colorPrimaryDark">#4F378B</color>
+    <color name="colorAccent">#6750A4</color>
+
+    <!-- hand-made card / chip colors -->
+    <color name="card_background">#FFFFFFFF</color>
+    <color name="card_stroke">#1F000000</color>
+    <color name="chip_background">#FFFFFFFF</color>
+    <color name="chip_background_selected">#E8DEF8</color>
+    <color name="chip_stroke">#79747E</color>
+    <color name="chip_text">#1D1B20</color>
+
     <!-- category pin colors -->
     <color name="pin_cafe">#D2691E</color>
     <color name="pin_study">#1565C0</color>

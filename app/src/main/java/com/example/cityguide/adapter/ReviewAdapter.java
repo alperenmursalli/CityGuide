@@ -14,7 +14,8 @@ import com.example.cityguide.model.Review;
 import java.util.List;
 import java.util.Locale;
 
-// adapter for reviews list
+// adapter for the reviews on the detail screen, one row is item_review.xml
+// it uses the same list as the place so a new review only needs notifyItemInserted()
 public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ViewHolder> {
 
     private final List<Review> reviews;

@@ -6,33 +6,31 @@ import android.content.SharedPreferences;
 import com.example.cityguide.model.Place;
 import com.example.cityguide.model.Review;
 import com.example.cityguide.model.User;
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
+import org.json.JSONException;
 
-import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-// data store for the app, saved to sharedpreferences with gson so it survives restarts
+// keeps all the data of the app, everything is static so every screen uses the same lists
+// after every change the lists are saved to shared preferences as json text
 public class MockRepository {
 
     private static final String PREFS = "cityguide_store";
     private static final String KEY_PLACES = "places_json";
     private static final String KEY_USERS = "users_json";
     private static final String KEY_CURRENT_USER = "current_user_id";
+    // who is logged in, removed on logout
     private static final String KEY_LOGGED_IN = "logged_in_user_id";
 
-    private static final Gson gson = new Gson();
     private static SharedPreferences prefs;
 
     public static List<User> users = new ArrayList<>(defaultUsers());
     public static List<Place> places = new ArrayList<>(defaultPlaces());
     public static User currentUser = users.get(0);
 
-    // persistence
-
-    // load saved data, or use the default seed data on first launch
+    // called once from CityGuideApp
+    // first time there is nothing saved so we save the sample data
     public static void load(Context context) {
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
 
@@ -40,22 +38,21 @@ public class MockRepository {
         String usersJson = prefs.getString(KEY_USERS, null);
 
         if (placesJson == null || usersJson == null) {
-            // first launch: persist the seed data
             save();
             return;
         }
 
-        Type placeListType = new TypeToken<ArrayList<Place>>() {}.getType();
-        Type userListType = new TypeToken<ArrayList<User>>() {}.getType();
-
-        List<Place> savedPlaces = gson.fromJson(placesJson, placeListType);
-        List<User> savedUsers = gson.fromJson(usersJson, userListType);
-
-        if (savedPlaces != null) {
+        try {
+            // json text back to objects
+            List<Place> savedPlaces = JsonConverter.placesFromJson(placesJson);
+            List<User> savedUsers = JsonConverter.usersFromJson(usersJson);
             places = savedPlaces;
-        }
-        if (savedUsers != null && !savedUsers.isEmpty()) {
-            users = savedUsers;
+            if (!savedUsers.isEmpty()) {
+                users = savedUsers;
+            }
+        } catch (JSONException e) {
+            // data is broken, keep the sample data
+            save();
         }
 
         String currentId = prefs.getString(KEY_CURRENT_USER, null);
@@ -65,19 +62,22 @@ public class MockRepository {
         }
     }
 
+    // lists to json text and save them, apply() writes in the background
     public static void save() {
         if (prefs == null) {
-            return; // not initialised yet
+            return;
         }
-        prefs.edit()
-                .putString(KEY_PLACES, gson.toJson(places))
-                .putString(KEY_USERS, gson.toJson(users))
-                .putString(KEY_CURRENT_USER, currentUser != null ? currentUser.getId() : null)
-                .apply();
+        try {
+            prefs.edit()
+                    .putString(KEY_PLACES, JsonConverter.placesToJson(places))
+                    .putString(KEY_USERS, JsonConverter.usersToJson(users))
+                    .putString(KEY_CURRENT_USER, currentUser != null ? currentUser.getId() : null)
+                    .apply();
+        } catch (JSONException e) {
+        }
     }
 
-    // session
-
+    // remember the user so next time the login screen is skipped
     public static void setLoggedIn(User user) {
         currentUser = user;
         if (prefs != null) {
@@ -92,15 +92,12 @@ public class MockRepository {
         }
     }
 
-    // returns the logged in user, or null if nobody is logged in
     public static User getLoggedInUser() {
         if (prefs == null) {
             return null;
         }
         return findUserById(prefs.getString(KEY_LOGGED_IN, null));
     }
-
-    // add / update data
 
     public static void addUser(User user) {
         users.add(user);
@@ -120,6 +117,7 @@ public class MockRepository {
                 for (Review r : place.getReviews()) {
                     total += r.getRating();
                 }
+                // new average of all reviews
                 place.setRating((float) (total / place.getReviews().size()));
                 break;
             }
@@ -127,6 +125,7 @@ public class MockRepository {
         save();
     }
 
+    // favorite on or off
     public static void toggleFavorite(String placeId) {
         for (Place place : places) {
             if (place.getId().equals(placeId)) {
@@ -136,8 +135,6 @@ public class MockRepository {
         }
         save();
     }
-
-    // helpers
 
     private static User findUserById(String id) {
         if (id == null) {
@@ -158,6 +155,7 @@ public class MockRepository {
         ));
     }
 
+    // sample places around the ege university campus
     private static List<Place> defaultPlaces() {
         return new ArrayList<>(Arrays.asList(
                 new Place(

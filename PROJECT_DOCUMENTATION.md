@@ -9,10 +9,10 @@ This application is a **Location-Based City Guide (City Guide)** mobile app deve
 - **Programming Language:** Java
 - **Minimum SDK:** 24 (Android 7.0+)
 - **Target / Compile SDK:** 37
-- **User Interface:** Material Design 3, XML Layouts, ConstraintLayout, CoordinatorLayout, RecyclerView.
-- **Map Engine:** `osmdroid-android` (OpenStreetMap-based, high-performance mapping library requiring no external API keys).
+- **User Interface:** AppCompat theme, XML Layouts (ConstraintLayout, LinearLayout), hand-made shape drawables, RecyclerView.
+- **Map Engine:** `osmdroid-android` (OpenStreetMap-based map view; tiles and geocoding from MapTiler, API key kept in `local.properties`).
 - **Location Services:** `play-services-location`.
-- **Data Layer:** Singleton Mock Repository (`ArrayList`-based in-memory data management with sample data).
+- **Data Layer:** Singleton `MockRepository` (`ArrayList`s with sample data, saved to SharedPreferences as JSON with org.json).
 
 ---
 
@@ -48,6 +48,6 @@ This application is a **Location-Based City Guide (City Guide)** mobile app deve
 ---
 
 ## 4. Security and Architectural Decisions
-- **In-Memory Mock Data:** Designed to operate serverless for instant testing using pre-configured mock users and locations (`MockRepository`).
+- **Local Data Storage:** Works without a server. Users, places, reviews and the login session are saved on the device with SharedPreferences as JSON text (`MockRepository`, `JsonConverter`), and sample users and places are added on the first start.
 - **Implicit Intent Security:** Safe intent filters and package intent routing are used for data sharing with external applications.
 - **Screen Rotation Compatibility:** Activity lifecycle management and state preservation are implemented.

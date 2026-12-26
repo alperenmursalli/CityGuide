@@ -21,7 +21,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.cardview.widget.CardView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -30,7 +29,6 @@ import com.example.cityguide.R;
 import com.example.cityguide.data.GeoSearch;
 import com.example.cityguide.data.MockRepository;
 import com.example.cityguide.model.Place;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import org.osmdroid.config.Configuration;
 import org.osmdroid.events.MapEventsReceiver;
@@ -47,12 +45,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-// main map screen
+// main map screen with the pins, search box, category filters and the bottom card
 public class ExploreMapActivity extends AppCompatActivity {
 
     private static final int REQUEST_LOCATION_PERMISSION = 1001;
 
-    // maptiler map tiles, key is read from local.properties via BuildConfig
+    // map tiles from maptiler, the key comes from local.properties with BuildConfig
     private static final OnlineTileSourceBase MAPTILER = new XYTileSource(
             "MapTiler_Streets",
             0, 20, 256, ".png?key=" + BuildConfig.MAPTILER_API_KEY,
@@ -62,7 +60,7 @@ public class ExploreMapActivity extends AppCompatActivity {
     );
 
     private MapView mapView;
-    private CardView cardSummary;
+    private View cardSummary;
     private TextView tvPlaceTitle;
     private TextView tvPlaceCategory;
     private TextView tvPlaceAddress;
@@ -80,7 +78,7 @@ public class ExploreMapActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // osmdroid config
+        // osmdroid needs a user agent and its settings before the map is made
         Configuration.getInstance().setUserAgentValue("CityGuide/1.0 (Android)");
         Configuration.getInstance().load(getApplicationContext(), getSharedPreferences("osmdroid", MODE_PRIVATE));
 
@@ -97,13 +95,13 @@ public class ExploreMapActivity extends AppCompatActivity {
         Button btnDirectionsCard = findViewById(R.id.btnDirectionsCard);
         Button btnSaved = findViewById(R.id.btnSaved);
         ImageButton btnLogout = findViewById(R.id.btnLogout);
-        FloatingActionButton fabAdd = findViewById(R.id.fabAdd);
-        FloatingActionButton fabLocation = findViewById(R.id.fabLocation);
+        ImageButton fabAdd = findViewById(R.id.fabAdd);
+        ImageButton fabLocation = findViewById(R.id.fabLocation);
 
-        // setup map center and zoom
         mapView.setTileSource(MAPTILER);
         mapView.setMultiTouchControls(true);
         mapView.getController().setZoom(15.0);
+        // start on the campus
         GeoPoint startPoint = new GeoPoint(38.4556, 27.2281);
         mapView.getController().setCenter(startPoint);
 
@@ -124,6 +122,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         btnLogout.setOnClickListener(v -> {
             MockRepository.logout();
             Intent intent = new Intent(ExploreMapActivity.this, AuthActivity.class);
+            // CLEAR_TASK closes all screens so back does not open the map again
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
@@ -138,13 +137,13 @@ public class ExploreMapActivity extends AppCompatActivity {
         btnDetails.setOnClickListener(v -> {
             if (selectedPlace != null) {
                 Intent intent = new Intent(ExploreMapActivity.this, PlaceDetailActivity.class);
+                // only the id is sent, the detail screen finds the place
                 intent.putExtra("PLACE_ID", selectedPlace.getId());
                 startActivity(intent);
             }
         });
     }
 
-    // setup location overlay
     private void setupLocationOverlay() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             enableMyLocation();
@@ -158,6 +157,10 @@ public class ExploreMapActivity extends AppCompatActivity {
     }
 
     private void enableMyLocation() {
+        // permission can come twice so the blue dot is added only once
+        if (locationOverlay != null) {
+            return;
+        }
         GpsMyLocationProvider provider = new GpsMyLocationProvider(this);
         locationOverlay = new MyLocationNewOverlay(provider, mapView);
         locationOverlay.enableMyLocation();
@@ -165,7 +168,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         mapView.getOverlays().add(locationOverlay);
     }
 
-    // long-press anywhere on the map to add a place at that exact spot
+    // long press opens add place with that point
     private void setupLongPressToAdd() {
         MapEventsReceiver receiver = new MapEventsReceiver() {
             @Override
@@ -182,14 +185,13 @@ public class ExploreMapActivity extends AppCompatActivity {
                 return true;
             }
         };
-        // index 0 so markers stay on top and still receive their own taps
+        // index 0 so the pins are above it and still get clicks
         mapView.getOverlays().add(0, new MapEventsOverlay(receiver));
     }
 
-    // center the camera on the user's current location (blue dot)
     private void goToMyLocation() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            setupLocationOverlay(); // triggers the permission request
+            setupLocationOverlay();
             return;
         }
         if (locationOverlay == null) {
@@ -200,7 +202,6 @@ public class ExploreMapActivity extends AppCompatActivity {
             mapView.getController().animateTo(myLocation);
             mapView.getController().setZoom(16.0);
         } else {
-            // GPS fix not ready yet; follow location so the map snaps as soon as a fix arrives
             if (locationOverlay != null) {
                 locationOverlay.enableFollowLocation();
             }
@@ -208,7 +209,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         }
     }
 
-    // fire an implicit intent to navigate to the place (Google Maps, or browser fallback)
+    // google maps app if it is installed, otherwise the browser
     private void openDirections(Place place) {
         Uri gmmIntentUri = Uri.parse("geo:" + place.getLatitude() + "," + place.getLongitude()
                 + "?q=" + Uri.encode(place.getTitle()));
@@ -234,6 +235,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         }
     }
 
+    // load the pins again, maybe a place was added on another screen
     @Override
     protected void onResume() {
         super.onResume();
@@ -244,6 +246,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         loadMarkers();
     }
 
+    // stop gps when the screen is not visible, saves battery
     @Override
     protected void onPause() {
         super.onPause();
@@ -253,7 +256,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         mapView.onPause();
     }
 
-    // load markers on map
+    // remove the old pins and add the ones that match the filter and the search text
     private void loadMarkers() {
         for (Marker m : markers) {
             mapView.getOverlays().remove(m);
@@ -263,7 +266,6 @@ public class ExploreMapActivity extends AppCompatActivity {
         List<Place> filtered = new ArrayList<>();
         for (Place place : MockRepository.places) {
             boolean matchesCategory = currentCategoryFilter.equalsIgnoreCase("All") ||
-                    currentCategoryFilter.equalsIgnoreCase("Tümü") ||
                     place.getCategory().equalsIgnoreCase(currentCategoryFilter);
             boolean matchesSearch = place.getTitle().toLowerCase(Locale.ROOT).contains(searchQuery.toLowerCase(Locale.ROOT)) ||
                     place.getDescription().toLowerCase(Locale.ROOT).contains(searchQuery.toLowerCase(Locale.ROOT));
@@ -291,7 +293,8 @@ public class ExploreMapActivity extends AppCompatActivity {
         mapView.invalidate();
     }
 
-    // give each category its own colored pin
+    // same pin drawable with a different color for each category
+    // mutate() so the pins dont share the same color
     private Drawable pinForCategory(String category) {
         int color;
         if (category.equalsIgnoreCase("Cafe")) {
@@ -310,7 +313,6 @@ public class ExploreMapActivity extends AppCompatActivity {
         return pin;
     }
 
-    // show summary card
     private void showSummaryCard(Place place) {
         cardSummary.setVisibility(View.VISIBLE);
         tvPlaceTitle.setText(place.getTitle());
@@ -319,7 +321,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         showDistance(place);
     }
 
-    // compute and display how far the selected place is from the user
+    // distance to the user in m or km, hidden if we dont know the location
     private void showDistance(Place place) {
         GeoPoint myLocation = locationOverlay != null ? locationOverlay.getMyLocation() : null;
         if (myLocation == null) {
@@ -339,16 +341,28 @@ public class ExploreMapActivity extends AppCompatActivity {
         tvPlaceDistance.setVisibility(View.VISIBLE);
     }
 
+    // the filters are normal textviews and only one can be selected
+    // setSelected changes the background from bg_filter_chip.xml
     private void setupChips() {
-        findViewById(R.id.chipAll).setOnClickListener(v -> { currentCategoryFilter = "All"; loadMarkers(); });
-        findViewById(R.id.chipCafe).setOnClickListener(v -> { currentCategoryFilter = "Cafe"; loadMarkers(); });
-        findViewById(R.id.chipStudy).setOnClickListener(v -> { currentCategoryFilter = "Study Area"; loadMarkers(); });
-        findViewById(R.id.chipConcert).setOnClickListener(v -> { currentCategoryFilter = "Concert"; loadMarkers(); });
-        findViewById(R.id.chipExhibition).setOnClickListener(v -> { currentCategoryFilter = "Exhibition"; loadMarkers(); });
+        int[] chipIds = {R.id.chipAll, R.id.chipCafe, R.id.chipStudy, R.id.chipConcert, R.id.chipExhibition};
+        String[] categories = {"All", "Cafe", "Study Area", "Concert", "Exhibition"};
+
+        for (int i = 0; i < chipIds.length; i++) {
+            View chip = findViewById(chipIds[i]);
+            String category = categories[i];
+            chip.setOnClickListener(v -> {
+                for (int id : chipIds) {
+                    findViewById(id).setSelected(id == v.getId());
+                }
+                currentCategoryFilter = category;
+                loadMarkers();
+            });
+        }
+        findViewById(R.id.chipAll).setSelected(true);
     }
 
     private void setupSearch() {
-        // live filtering of the local places as the user types
+        // filter the pins while typing
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -363,7 +377,7 @@ public class ExploreMapActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) {}
         });
 
-        // pressing the keyboard "search" key does an address/place lookup (geocoding)
+        // search key on the keyboard looks the text up as an address
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
                 geocodeSearch(etSearch.getText().toString().trim());
@@ -373,7 +387,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         });
     }
 
-    // look up a free-text query and move the map there, dropping a temporary marker
+    // put a pin on the found address and move the map there
     private void geocodeSearch(String query) {
         if (query.isEmpty()) {
             return;

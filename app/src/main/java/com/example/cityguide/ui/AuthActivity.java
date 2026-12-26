@@ -12,14 +12,14 @@ import com.example.cityguide.R;
 import com.example.cityguide.data.MockRepository;
 import com.example.cityguide.model.User;
 
-// login and sign up activity
+// login and register screen, the first screen of the app
 public class AuthActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Already logged in from a previous session? Skip straight to the map.
+        // user did not logout last time so we go straight to the map
         User session = MockRepository.getLoggedInUser();
         if (session != null) {
             MockRepository.currentUser = session;
@@ -35,7 +35,6 @@ public class AuthActivity extends AppCompatActivity {
         Button btnLogin = findViewById(R.id.btnLogin);
         Button btnRegister = findViewById(R.id.btnRegister);
 
-        // login button click
         btnLogin.setOnClickListener(v -> {
             String username = etUsername.getText().toString().trim();
             String password = etPassword.getText().toString().trim();
@@ -47,6 +46,7 @@ public class AuthActivity extends AppCompatActivity {
 
             User found = null;
             for (User u : MockRepository.users) {
+                // same username and password
                 if (u.getUsername().equals(username) && u.getPassword().equals(password)) {
                     found = u;
                     break;
@@ -63,7 +63,6 @@ public class AuthActivity extends AppCompatActivity {
             }
         });
 
-        // register button click
         btnRegister.setOnClickListener(v -> {
             String username = etUsername.getText().toString().trim();
             String password = etPassword.getText().toString().trim();
@@ -75,6 +74,7 @@ public class AuthActivity extends AppCompatActivity {
 
             User existing = null;
             for (User u : MockRepository.users) {
+                // username must not be taken
                 if (u.getUsername().equalsIgnoreCase(username)) {
                     existing = u;
                     break;
@@ -84,6 +84,7 @@ public class AuthActivity extends AppCompatActivity {
             if (existing != null) {
                 Toast.makeText(AuthActivity.this, "username already taken", Toast.LENGTH_SHORT).show();
             } else {
+                // time in millis as id, then we login directly
                 User newUser = new User(String.valueOf(System.currentTimeMillis()), username, username + "@example.com", password);
                 MockRepository.addUser(newUser);
                 MockRepository.setLoggedIn(newUser);
