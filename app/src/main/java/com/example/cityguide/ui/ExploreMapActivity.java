@@ -31,6 +31,8 @@ import com.example.cityguide.data.GeoSearch;
 import com.example.cityguide.data.MockRepository;
 import com.example.cityguide.model.Place;
 
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 import org.osmdroid.config.Configuration;
 import org.osmdroid.events.MapEventsReceiver;
 import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase;
@@ -207,6 +209,27 @@ public class ExploreMapActivity extends AppCompatActivity {
             if (locationOverlay != null) {
                 locationOverlay.enableFollowLocation();
             }
+            // gps needs time for the first fix (inside a building even minutes)
+            // fused location also uses wifi and cell towers so it answers in a few seconds
+            askFusedLocation();
+        }
+    }
+
+    private void askFusedLocation() {
+        try {
+            LocationServices.getFusedLocationProviderClient(this)
+                    .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+                    .addOnSuccessListener(location -> {
+                        if (location != null) {
+                            mapView.getController().animateTo(new GeoPoint(location.getLatitude(), location.getLongitude()));
+                            mapView.getController().setZoom(16.0);
+                        } else {
+                            Toast.makeText(this, R.string.location_not_available, Toast.LENGTH_SHORT).show();
+                        }
+                    })
+                    .addOnFailureListener(e ->
+                            Toast.makeText(this, R.string.location_not_available, Toast.LENGTH_SHORT).show());
+        } catch (SecurityException e) {
             Toast.makeText(this, R.string.location_not_available, Toast.LENGTH_SHORT).show();
         }
     }

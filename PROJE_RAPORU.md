@@ -629,7 +629,7 @@ The app uses the location of the phone in four places: the blue dot on the map, 
 
 **Permission:** Location is a dangerous permission, so the app asks the user with ActivityCompat.requestPermissions() for ACCESS_FINE_LOCATION when the map opens. The answer comes to onRequestPermissionsResult(). If the user allows it, the blue dot is turned on. The same check is done before every location call, so the app does not crash when the permission is missing.
 
-**Blue dot:** MyLocationNewOverlay draws the user on the map and GpsMyLocationProvider gives it the GPS position. enableFollowLocation() moves the map together with the user. The My Location button moves the map to the blue dot, or waits for the first GPS fix if there is none yet. In onPause() the GPS is turned off and in onResume() it is turned on again, so it does not use battery while the screen is not visible.
+**Blue dot:** MyLocationNewOverlay draws the user on the map and GpsMyLocationProvider gives it the GPS position. enableFollowLocation() moves the map together with the user. The My Location button moves the map to the blue dot. Inside a building the first GPS fix can take minutes, so if the blue dot has no position yet, the button asks FusedLocationProviderClient.getCurrentLocation(), which also uses Wi-Fi and cell towers and answers in a few seconds. In onPause() the GPS is turned off and in onResume() it is turned on again, so it does not use battery while the screen is not visible.
 
 **Other screens:** Add Place uses FusedLocationProviderClient.getCurrentLocation() to fill the latitude and longitude boxes with a fresh position. Saved Places uses getLastLocation() and sorts the list with Location.distanceBetween(), nearest place first. The same method gives the distance on the summary card, shown in meters or kilometers.
 
@@ -663,6 +663,30 @@ private void goToMyLocation() {
         if (locationOverlay != null) {
             locationOverlay.enableFollowLocation();
         }
+        // gps needs time for the first fix (inside a building even minutes)
+        // fused location also uses wifi and cell towers so it answers in a few seconds
+        askFusedLocation();
+    }
+}
+
+private void askFusedLocation() {
+    try {
+        LocationServices.getFusedLocationProviderClient(this)
+                .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+                .addOnSuccessListener(location -> {
+                    if (location != null) {
+                        mapView.getController().animateTo(new GeoPoint(location.getLatitude(),
+                                location.getLongitude()));
+                        mapView.getController().setZoom(16.0);
+                    } else {
+                        Toast.makeText(this, R.string.location_not_available,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, R.string.location_not_available,
+                                Toast.LENGTH_SHORT).show());
+    } catch (SecurityException e) {
         Toast.makeText(this, R.string.location_not_available, Toast.LENGTH_SHORT).show();
     }
 }
