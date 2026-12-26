@@ -37,7 +37,17 @@ December 2026
    - 4.3. Place Detail Screen (PlaceDetailActivity.java)
    - 4.4. Add Place Screen (AddPlaceActivity.java)
    - 4.5. Saved Places Screen (SavedPlacesActivity.java)
-5. CONCLUSION & EVALUATION
+5. EXTRA FEATURES (BEYOND THE REQUIREMENTS)
+   - 5.1. Distance to Each Place
+   - 5.2. Search Any Address on the Map
+   - 5.3. Automatic Address from the Location
+   - 5.4. Managing Your Own Places (Delete)
+   - 5.5. Data Kept After the App Is Closed
+   - 5.6. Directions Also Without Google Maps
+   - 5.7. Photos That Do Not Get Lost
+   - 5.8. Live Rating and Review Date
+   - 5.9. Screens Made for New Android Versions
+6. CONCLUSION & EVALUATION
 
 ---
 
@@ -74,7 +84,7 @@ The main goal of the app is to help users find places and events around them suc
   ***Why we used it:*** *Nearby places can not work without the user position. FusedLocationProviderClient is the location API that Google recommends. It chooses GPS, Wi-Fi or mobile network by itself and uses less battery than the old LocationManager.*
 - **Runtime Permission:** ACCESS_FINE_LOCATION is asked while the app runs with ActivityCompat.requestPermissions(), and the answer comes to onRequestPermissionsResult().  
   ***Why we used it:*** *Since Android 6.0 location is a dangerous permission. The app must ask the user at runtime, otherwise the location calls throw a SecurityException.*
-- **Geocoding:** The search key turns a typed text into coordinates with the MapTiler geocoding API. A long press on the map or the current location is turned into an address with the Android Geocoder class.  
+- **Geocoding:** The search button turns a typed text into coordinates with the MapTiler geocoding API. A long press on the map or the current location is turned into an address with the Android Geocoder class.  
   ***Why we used it:*** *Users think in addresses but the map works with coordinates, so a city guide needs this. In the code it is only an HTTP request that we read with org.json, both of which we saw in class.*
 - **Photo Picker (ActivityResultContracts.GetContent):** The user picks a photo from the gallery. The photo is copied into the app folder so it is still there later.  
   ***In the course:*** *startActivityForResult was covered. This is its new version (the old method is deprecated) and it works the same way: we open another app and get the result back in a callback.*
@@ -220,7 +230,7 @@ public class Place {
 
 ### 2.4. MockRepository.java
 
-MockRepository keeps the users and places in ArrayLists. All its fields are static, so every screen uses the same lists. After every change the data is saved to SharedPreferences. SharedPreferences can only keep simple values like Strings, so the lists are first turned into JSON text by JsonConverter, which uses org.json (JSONObject and JSONArray). When the app starts, CityGuideApp calls load() and the JSON is turned back into objects. On the first start nothing is saved yet, so the sample data is saved. The id of the logged-in user is saved too, so the user stays logged in until Log Out. addPlace(), addReview() and toggleFavorite() change the data and then call save(). addReview() also calculates the new average rating of the place.
+MockRepository keeps the users and places in ArrayLists. All its fields are static, so every screen uses the same lists. After every change the data is saved to SharedPreferences. SharedPreferences can only keep simple values like Strings, so the lists are first turned into JSON text by JsonConverter, which uses org.json (JSONObject and JSONArray). When the app starts, CityGuideApp calls load() and the JSON is turned back into objects. On the first start nothing is saved yet, so the sample data is saved. The id of the logged-in user is saved too, so the user stays logged in until Log Out. addPlace(), addReview(), toggleFavorite() and deletePlace() change the data and then call save(). addReview() also calculates the new average rating of the place. isMine() tells if a place was added by the logged-in user, so only those places can be deleted.
 
 ```java
 package com.example.cityguide.data;
@@ -379,7 +389,7 @@ public class JsonConverter {
 
 ### 2.5. PlaceAdapter.java
 
-PlaceAdapter is a RecyclerView adapter written by hand with a ViewHolder. It shows the saved and user-added places in a list on the Saved Places screen. The adapter is created only once. When the screen opens again it gets the new list with setPlaces(), and notifyDataSetChanged() draws the rows again, like updateUI() in the book.
+PlaceAdapter is a RecyclerView adapter written by hand with a ViewHolder. It shows the favorite places and the places the user added in a list on the Saved Places screen. It has two listeners: a click opens the detail screen and a long press is used for deleting. Places of the logged-in user get an "Added by you" label. The adapter is created only once. When the screen opens again it gets the new list with setPlaces(), and notifyDataSetChanged() draws the rows again, like updateUI() in the book.
 
 ```java
 package com.example.cityguide.adapter;
@@ -391,12 +401,20 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.ViewHolder> 
         void onPlaceClick(Place place);
     }
 
+    // long press, the saved screen uses it for deleting
+    public interface OnPlaceLongClickListener {
+        void onPlaceLongClick(Place place);
+    }
+
     private List<Place> places;
     private final OnPlaceClickListener listener;
+    private final OnPlaceLongClickListener longListener;
 
-    public PlaceAdapter(List<Place> places, OnPlaceClickListener listener) {
+    public PlaceAdapter(List<Place> places, OnPlaceClickListener listener,
+            OnPlaceLongClickListener longListener) {
         this.places = places;
         this.listener = listener;
+        this.longListener = longListener;
     }
 
     // activity gives the new list and then calls notifyDataSetChanged()
@@ -433,13 +451,24 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.ViewHolder> 
         Place place = places.get(position);
         holder.tvTitle.setText(place.getTitle());
         // Locale.US so the number has a dot not a comma
-        holder.tvCategoryRating.setText(String.format(Locale.US, "%s • ⭐ %.1f",
-                place.getCategory(), place.getRating()));
+        String info = String.format(Locale.US, "%s • ⭐ %.1f", place.getCategory(),
+                place.getRating());
+        // so the user sees which ones can be deleted
+        if (MockRepository.isMine(place)) {
+            info += " • " + holder.itemView.getContext().getString(R.string.added_by_you);
+        }
+        holder.tvCategoryRating.setText(info);
         holder.tvAddress.setText(place.getAddress());
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onPlaceClick(place);
             }
+        });
+        holder.itemView.setOnLongClickListener(v -> {
+            if (longListener != null) {
+                longListener.onPlaceLongClick(place);
+            }
+            return true;
         });
     }
 
@@ -643,7 +672,7 @@ private void goToMyLocation() {
 
 Geocoding means turning an address into coordinates, and reverse geocoding is the other way around. CityGuide uses both.
 
-**Address search:** The search box on the map does two things. While the user types, the pins are filtered by name and description. When the user presses the search key on the keyboard, GeoSearch.search() sends the text to the MapTiler geocoding API with HttpURLConnection.
+**Address search:** The search box on the map does two things. While the user types, the pins are filtered by name and description. When the user taps the search button (the magnifier inside the box) or the search key of the keyboard, GeoSearch.search() sends the text to the MapTiler geocoding API with HttpURLConnection.
 
 **Background thread:** Android does not allow internet on the main thread, so the request runs on a background thread (ExecutorService). The answer is JSON and it is read with JSONObject and JSONArray: the first item in "features" has "center" as [longitude, latitude] and "place_name". A Handler on the main Looper sends the result back to the UI thread, where a pin is added and the map moves there. If nothing is found or there is no internet, a "No place found" message is shown.
 
@@ -755,48 +784,153 @@ All data is saved with SharedPreferences, and the lists are turned into JSON tex
 
 ## 4. HOW THE APPLICATION WORKS (SCREEN ARCHITECTURE)
 
-The app has five main activity screens. The screenshots below are placeholders. Replace each one with a real screenshot from the emulator or device.
+The app has five main activity screens. The screenshots below are taken from the app running on an Android emulator (1080 x 2400 screen), with the location set to the Ege University campus.
 
 ### 4.1. Authentication Screen (AuthActivity.java)
 
 Login and registration screen. The user signs in or creates an account and then goes to the Explore Map screen. If the user is already logged in, the app opens the map directly.
 
-> 📷 **[ SCREENSHOT PLACEHOLDER ]** 4.1. Authentication Screen (AuthActivity.java)
+<img src="docs/screenshots/auth.png" alt="4.1. Authentication Screen (AuthActivity.java)" width="300">
 
 ### 4.2. Explore Map Screen (ExploreMapActivity.java)
 
 The main screen. It shows the map with colored category pins.
 
 - Category Filters: filter the pins by category (All, Cafe, Study Area, Concert, Exhibition). They are normal TextViews with our own background drawable, and only one of them can be selected at a time.
-- Search Bar: filter local places while typing, or search an address with the keyboard search key.
+- Search Bar: filter our places by name while typing, or tap the search button inside the box to find any address on the map.
 - Summary Card: tap a pin to see a card with the name, rating, distance and buttons.
 - Buttons: the plus button opens Add Place, the location button centers on the user, Favorites opens Saved Places, and long press on the map adds a place at that point.
-> 📷 **[ SCREENSHOT PLACEHOLDER ]** 4.2. Explore Map Screen (ExploreMapActivity.java)
+<img src="docs/screenshots/map.png" alt="4.2. Explore Map Screen (ExploreMapActivity.java)" width="300">
 
 ### 4.3. Place Detail Screen (PlaceDetailActivity.java)
 
 Shows the place photo, average rating, working hours, address, description, the Get Directions and Share buttons, a favorite button and the list of reviews. The user can add a review with a star rating (RatingBar) and a comment.
 
-> 📷 **[ SCREENSHOT PLACEHOLDER ]** 4.3. Place Detail Screen (PlaceDetailActivity.java)
+<img src="docs/screenshots/detail.png" alt="4.3. Place Detail Screen (PlaceDetailActivity.java)" width="300">
 
 ### 4.4. Add Place Screen (AddPlaceActivity.java)
 
 Opens from the plus button or from a long press on the map. The user can pick a photo, use the current location (or the point from the map), and enter the name, category, address and description, then save the place.
 
-> 📷 **[ SCREENSHOT PLACEHOLDER ]** 4.4. Add Place Screen (AddPlaceActivity.java)
+<img src="docs/screenshots/addplace.png" alt="4.4. Add Place Screen (AddPlaceActivity.java)" width="300">
 
 ### 4.5. Saved Places Screen (SavedPlacesActivity.java)
 
-Shows the favorite places and the places the user added, in a RecyclerView list. The list is sorted by distance from the user. Tapping an item opens its detail screen.
+Shows the places the user marked as favorite and the places this user added, in a RecyclerView list. Places of other users are not shown here. The list is sorted by distance, nearest first, and the places you added have an "Added by you" label. Tapping an item opens its detail screen, and a long press on your own place deletes it after asking (see 5.4).
 
-> 📷 **[ SCREENSHOT PLACEHOLDER ]** 4.5. Saved Places Screen (SavedPlacesActivity.java)
+<img src="docs/screenshots/saved.png" alt="4.5. Saved Places Screen (SavedPlacesActivity.java)" width="300">
 
 ---
 
-## 5. CONCLUSION & EVALUATION
+## 5. EXTRA FEATURES (BEYOND THE REQUIREMENTS)
 
-CityGuide covers all the requirements of the project. It has five screens, a map with GPS and category pins, category filtering, address search, place details with reviews and star ratings, adding places with a photo, and a favorites list.
+The project brief lets us add our own features. Besides the required screens and functions, CityGuide has the extra features below. For each one we explain what the user sees and how it works inside the app. Some of them are also explained in section 3 together with their code.
 
-It also uses two implicit intents (Google Maps directions and ACTION_SEND sharing) and a RecyclerView for the lists. The data is saved with org.json and SharedPreferences, so it is kept after the app is closed, and the screens are not reset on rotation.
+### 5.1. Distance to Each Place
+
+**What the user sees:** When a pin is tapped, the summary card shows how far the place is from the user, for example "398 m away" or "2.4 km away". The Saved Places list is also sorted by distance, so the nearest place is always on top.
+
+**How it works:** The user position comes from the blue dot on the map (MyLocationNewOverlay) or from FusedLocationProviderClient.getLastLocation(). Location.distanceBetween() calculates the distance in meters between the user and the place. Under 1000 meters it is shown in meters, otherwise in kilometers with one decimal (the distance_m and distance_km strings). The list is sorted with Collections.sort() and a Comparator that uses the same distance.
+
+<img src="docs/screenshots/card.png" alt="5.1. Distance to Each Place" width="300">
+
+### 5.2. Search Any Address on the Map
+
+**What the user sees:** The search box does not only filter our own places. If the user writes any address or district, for example "Konak Izmir", and taps the search button inside the box, the map flies there and puts a pin with the full address name ("Konak, Türkiye"). The search key of the phone keyboard and the Enter key of a real keyboard do the same.
+
+**How it works:** GeoSearch.search() sends the text to the MapTiler geocoding API with HttpURLConnection on a background thread and reads the JSON answer with org.json. A Handler brings the result back to the UI thread, where a Marker is added and the map moves there with animateTo(). Before moving, follow mode of the blue dot is turned off with disableFollowLocation(), otherwise the map would jump back to the user at the next GPS update. The My Location button brings the map back to the user (see 3.5).
+
+<img src="docs/screenshots/search.png" alt="5.2. Search Any Address on the Map" width="300">
+
+### 5.3. Automatic Address from the Location
+
+**What the user sees:** On the Add Place screen the user does not need to type coordinates or the address. After "Use My Current Location" or a long press on the map, the latitude, longitude and the address boxes are filled by the app, for example "Erzene, Ege Ünv. 172/95, 35040 Bornova/İzmir".
+
+**How it works:** The coordinates come from FusedLocationProviderClient.getCurrentLocation() or from the long pressed point on the map. The Android Geocoder class turns them into an address (reverse geocoding). Geocoder can be slow, so it runs in a new thread and a Handler on the main Looper writes the result into the box. The address box is filled only if it is still empty, so a text the user already typed is not deleted.
+
+<img src="docs/screenshots/address.png" alt="5.3. Automatic Address from the Location" width="300">
+
+### 5.4. Managing Your Own Places (Delete)
+
+**What the user sees:** Every user sees only their own favorites and their own added places on the Saved Places screen, and the places they added have the label "Added by you". A long press on one of these places opens a dialog that asks "Delete ...? This cannot be undone." with Cancel and Delete buttons. After Delete the place is removed from the list and from the map, and a "Place deleted" message is shown. If the user long presses a place that someone else added, the app shows "You can only delete places you added." and nothing is deleted.
+
+**How it works:** Every place keeps the name of the user who added it in the addedBy field. MockRepository.isMine() compares it with the logged in user (currentUser). SavedPlacesActivity uses isMine() to choose which places to show, and PlaceAdapter uses it for the "Added by you" label. PlaceAdapter has a second listener, OnPlaceLongClickListener, set with setOnLongClickListener() on each row. The activity shows an AlertDialog, and only after the user presses Delete it calls MockRepository.deletePlace(). deletePlace() removes the place from the ArrayList and calls save(), so the place stays deleted after the app is closed. Then the list is loaded again.
+
+```java
+// ask first, deleting by mistake would be bad
+private void askDelete(Place place) {
+    if (!MockRepository.isMine(place)) {
+        Toast.makeText(this, R.string.delete_only_own, Toast.LENGTH_SHORT).show();
+        return;
+    }
+    new AlertDialog.Builder(this)
+            .setTitle(R.string.delete_title)
+            .setMessage(getString(R.string.delete_message, place.getTitle()))
+            .setPositiveButton(R.string.delete, (dialog, which) -> {
+                MockRepository.deletePlace(place.getId());
+                Toast.makeText(this, R.string.place_deleted, Toast.LENGTH_SHORT).show();
+                loadSavedPlaces();
+            })
+            .setNegativeButton(R.string.cancel, null)
+            .show();
+}
+
+// delete a place, only called for places the user added
+public static void deletePlace(String placeId) {
+    for (int i = 0; i < places.size(); i++) {
+        if (places.get(i).getId().equals(placeId)) {
+            places.remove(i);
+            break;
+        }
+    }
+    save();
+}
+
+// true if the logged in user added this place
+public static boolean isMine(Place place) {
+    return currentUser != null && place.getAddedBy() != null
+            && place.getAddedBy().equalsIgnoreCase(currentUser.getUsername());
+}
+```
+
+<img src="docs/screenshots/delete.png" alt="5.4. Managing Your Own Places (Delete)" width="300">
+
+### 5.5. Data Kept After the App Is Closed
+
+**What the user sees:** Added places, reviews, favorites, deleted places and new accounts are all still there when the app is opened again, and the user does not have to log in every time.
+
+**How it works:** The brief allows keeping everything in an ArrayList, which would be lost when the app closes. We keep the ArrayLists, but after every change MockRepository.save() writes them as JSON text to SharedPreferences, and load() reads them back when the app starts. The id of the logged in user is saved too, so the login screen is skipped until Log Out (see 2.4 and 3.8).
+
+### 5.6. Directions Also Without Google Maps
+
+**What the user sees:** Get Directions always works. If Google Maps is not installed on the phone, the route opens in the web browser instead.
+
+**How it works:** resolveActivity() checks if there is an app for the Google Maps intent. If there is none, a second ACTION_VIEW intent opens the Google Maps web address with the coordinates (see 3.1).
+
+### 5.7. Photos That Do Not Get Lost
+
+**What the user sees:** The photo picked for a new place is still shown on the detail screen after the app is restarted, even if the photo is deleted from the gallery.
+
+**How it works:** The gallery only gives a temporary content URI. copyImageToInternal() copies the image into the app's own folder and the file path is saved in the place (see 3.7).
+
+### 5.8. Live Rating and Review Date
+
+**What the user sees:** After a review is submitted, it appears at the end of the list right away with the date of today, and the average rating of the place on the detail screen, on the map card and in the list changes immediately.
+
+**How it works:** MockRepository.addReview() adds the review and calculates the new average of all ratings of that place. The date is made with SimpleDateFormat("yyyy-MM-dd"). ReviewAdapter shows the new row with notifyItemInserted(), so the whole list is not drawn again.
+
+### 5.9. Screens Made for New Android Versions
+
+**What the user sees:** On new phones the titles, the search box and the buttons are never hidden under the status bar or the navigation bar, and the status bar icons (clock, battery) stay visible on our light background. When the summary card opens on the map, the two round buttons move up above the card instead of being covered by it.
+
+**How it works:** Since Android 15, apps are drawn behind the system bars (edge-to-edge). Our InsetsHelper class reads the size of the system bars with ViewCompat.setOnApplyWindowInsetsListener() and adds it as padding to the screen, and android:windowLightStatusBar in the theme makes the status bar icons dark. In activity_explore_map.xml the round buttons are constrained to the top of the summary card with ConstraintLayout. When the card is hidden (GONE), layout_goneMarginBottom puts them back at the bottom of the screen.
+
+---
+
+## 6. CONCLUSION & EVALUATION
+
+CityGuide covers all the requirements of the project. It has five screens, a map with GPS and category pins, category filtering, address search, place details with reviews and star ratings, adding places with a photo, and a favorites list where users manage the places they added.
+
+It also uses two implicit intents (Google Maps directions and ACTION_SEND sharing) and a RecyclerView for the lists. The data is saved with org.json and SharedPreferences, so it is kept after the app is closed, and the screens are not reset on rotation. On top of the requirements it has the extra features in section 5, like the distance to each place, searching any address, automatic address filling and deleting your own places.
 
 While building the app we learned how to work with the osmdroid map, location services, implicit intents, RecyclerView adapters and local data storage. Possible future work includes a real back-end server, user photos from the camera and push notifications for nearby events.

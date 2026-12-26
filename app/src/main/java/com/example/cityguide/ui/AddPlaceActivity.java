@@ -71,6 +71,7 @@ public class AddPlaceActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_place);
+        InsetsHelper.padRoot(this);
 
         EditText etTitle = findViewById(R.id.etTitle);
         EditText etCategory = findViewById(R.id.etCategory);

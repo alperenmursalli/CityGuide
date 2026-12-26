@@ -125,6 +125,23 @@ public class MockRepository {
         save();
     }
 
+    // delete a place, only called for places the user added
+    public static void deletePlace(String placeId) {
+        for (int i = 0; i < places.size(); i++) {
+            if (places.get(i).getId().equals(placeId)) {
+                places.remove(i);
+                break;
+            }
+        }
+        save();
+    }
+
+    // true if the logged in user added this place
+    public static boolean isMine(Place place) {
+        return currentUser != null && place.getAddedBy() != null
+                && place.getAddedBy().equalsIgnoreCase(currentUser.getUsername());
+    }
+
     // favorite on or off
     public static void toggleFavorite(String placeId) {
         for (Place place : places) {

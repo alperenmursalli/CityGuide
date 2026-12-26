@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.cityguide.R;
+import com.example.cityguide.data.MockRepository;
 import com.example.cityguide.model.Place;
 
 import java.util.List;
@@ -21,12 +22,19 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.ViewHolder> 
         void onPlaceClick(Place place);
     }
 
+    // long press, the saved screen uses it for deleting
+    public interface OnPlaceLongClickListener {
+        void onPlaceLongClick(Place place);
+    }
+
     private List<Place> places;
     private final OnPlaceClickListener listener;
+    private final OnPlaceLongClickListener longListener;
 
-    public PlaceAdapter(List<Place> places, OnPlaceClickListener listener) {
+    public PlaceAdapter(List<Place> places, OnPlaceClickListener listener, OnPlaceLongClickListener longListener) {
         this.places = places;
         this.listener = listener;
+        this.longListener = longListener;
     }
 
     // activity gives the new list and then calls notifyDataSetChanged()
@@ -62,12 +70,23 @@ public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.ViewHolder> 
         Place place = places.get(position);
         holder.tvTitle.setText(place.getTitle());
         // Locale.US so the number has a dot not a comma
-        holder.tvCategoryRating.setText(String.format(Locale.US, "%s • ⭐ %.1f", place.getCategory(), place.getRating()));
+        String info = String.format(Locale.US, "%s • ⭐ %.1f", place.getCategory(), place.getRating());
+        // so the user sees which ones can be deleted
+        if (MockRepository.isMine(place)) {
+            info += " • " + holder.itemView.getContext().getString(R.string.added_by_you);
+        }
+        holder.tvCategoryRating.setText(info);
         holder.tvAddress.setText(place.getAddress());
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onPlaceClick(place);
             }
+        });
+        holder.itemView.setOnLongClickListener(v -> {
+            if (longListener != null) {
+                longListener.onPlaceLongClick(place);
+            }
+            return true;
         });
     }
 

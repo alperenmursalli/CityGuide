@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
@@ -83,6 +84,7 @@ public class ExploreMapActivity extends AppCompatActivity {
         Configuration.getInstance().load(getApplicationContext(), getSharedPreferences("osmdroid", MODE_PRIVATE));
 
         setContentView(R.layout.activity_explore_map);
+        InsetsHelper.padTop(findViewById(R.id.topBar));
 
         mapView = findViewById(R.id.mapView);
         cardSummary = findViewById(R.id.cardSummary);
@@ -379,12 +381,18 @@ public class ExploreMapActivity extends AppCompatActivity {
 
         // search key on the keyboard looks the text up as an address
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
+            // search key of the phone keyboard, or enter on a real keyboard (emulator)
+            boolean enterKey = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == KeyEvent.ACTION_DOWN;
+            if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE || enterKey) {
                 geocodeSearch(etSearch.getText().toString().trim());
                 return true;
             }
             return false;
         });
+        // same search with the button in the box
+        findViewById(R.id.btnSearch).setOnClickListener(v ->
+                geocodeSearch(etSearch.getText().toString().trim()));
     }
 
     // put a pin on the found address and move the map there
@@ -409,6 +417,10 @@ public class ExploreMapActivity extends AppCompatActivity {
             searchMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
             mapView.getOverlays().add(searchMarker);
             searchMarker.showInfoWindow();
+            // stop following the user or the map jumps back to the blue dot
+            if (locationOverlay != null) {
+                locationOverlay.disableFollowLocation();
+            }
             mapView.getController().animateTo(point);
             mapView.getController().setZoom(16.0);
             mapView.invalidate();

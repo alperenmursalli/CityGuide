@@ -5,6 +5,8 @@
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+        <!-- the screen is drawn under the status bar, so its icons must be dark on our light background -->
+        <item name="android:windowLightStatusBar">true</item>
         <!-- every <Button> is filled with colorAccent, like the old Material buttons -->
         <item name="buttonStyle">@style/Widget.AppCompat.Button.Colored</item>
     </style>

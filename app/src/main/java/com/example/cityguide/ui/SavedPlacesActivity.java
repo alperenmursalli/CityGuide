@@ -7,7 +7,9 @@ import android.location.Location;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -25,7 +27,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-// list of the favorite places and the places users added, nearest first
+// favorites and the places this user added, nearest first
+// long press on your own place deletes it
 public class SavedPlacesActivity extends AppCompatActivity {
 
     private RecyclerView rvSaved;
@@ -36,6 +39,7 @@ public class SavedPlacesActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_saved_places);
+        InsetsHelper.padRoot(this);
 
         rvSaved = findViewById(R.id.rvSaved);
         tvEmpty = findViewById(R.id.tvEmpty);
@@ -52,8 +56,8 @@ public class SavedPlacesActivity extends AppCompatActivity {
     private void loadSavedPlaces() {
         List<Place> saved = new ArrayList<>();
         for (Place place : MockRepository.places) {
-            // favorites and places not added by Admin
-            if (place.isFavorite() || !place.getAddedBy().equalsIgnoreCase("Admin")) {
+            // only my favorites and the places i added, not other users places
+            if (place.isFavorite() || MockRepository.isMine(place)) {
                 saved.add(place);
             }
         }
@@ -98,6 +102,24 @@ public class SavedPlacesActivity extends AppCompatActivity {
         }));
     }
 
+    // ask first, deleting by mistake would be bad
+    private void askDelete(Place place) {
+        if (!MockRepository.isMine(place)) {
+            Toast.makeText(this, R.string.delete_only_own, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.delete_title)
+                .setMessage(getString(R.string.delete_message, place.getTitle()))
+                .setPositiveButton(R.string.delete, (dialog, which) -> {
+                    MockRepository.deletePlace(place.getId());
+                    Toast.makeText(this, R.string.place_deleted, Toast.LENGTH_SHORT).show();
+                    loadSavedPlaces();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
     // adapter is made once, after that only the list changes (like updateUI() in the book)
     private void showList(List<Place> saved) {
         if (adapter == null) {
@@ -105,7 +127,7 @@ public class SavedPlacesActivity extends AppCompatActivity {
                 Intent intent = new Intent(SavedPlacesActivity.this, PlaceDetailActivity.class);
                 intent.putExtra("PLACE_ID", place.getId());
                 startActivity(intent);
-            });
+            }, this::askDelete);
             rvSaved.setAdapter(adapter);
         } else {
             adapter.setPlaces(saved);

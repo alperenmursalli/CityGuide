@@ -30,16 +30,34 @@
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <EditText
-                android:id="@+id/etSearch"
+            <!-- search box with a search button inside it, the keyboard key is not always visible -->
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="@string/search_hint"
-                android:padding="10dp"
-                android:background="@android:drawable/editbox_background_normal"
-                android:imeOptions="actionSearch"
-                android:inputType="text" />
+                android:layout_weight="1">
+
+                <EditText
+                    android:id="@+id/etSearch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/search_hint"
+                    android:padding="10dp"
+                    android:paddingEnd="48dp"
+                    android:background="@android:drawable/editbox_background_normal"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text" />
+
+                <ImageButton
+                    android:id="@+id/btnSearch"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/search"
+                    android:src="@android:drawable/ic_menu_search"
+                    android:tint="@color/colorPrimary" />
+            </FrameLayout>
 
             <Button
                 android:id="@+id/btnSaved"
@@ -171,13 +189,14 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- round ImageButtons (oval background + elevation) instead of FloatingActionButton -->
+    <!-- round buttons, they sit on top of the card so the card never covers them
+         when the card is gone they go down to the bottom of the screen -->
     <ImageButton
         android:id="@+id/fabLocation"
         style="@style/RoundButton"
         android:layout_marginEnd="24dp"
-        android:layout_marginBottom="160dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="24dp"
+        app:layout_constraintBottom_toTopOf="@id/fabAdd"
         app:layout_constraintEnd_toEndOf="parent"
         android:contentDescription="@string/my_location"
         android:src="@android:drawable/ic_menu_mylocation" />
@@ -185,8 +204,10 @@
     <ImageButton
         android:id="@+id/fabAdd"
         style="@style/RoundButton"
-        android:layout_margin="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="16dp"
+        app:layout_goneMarginBottom="24dp"
+        app:layout_constraintBottom_toTopOf="@id/cardSummary"
         app:layout_constraintEnd_toEndOf="parent"
         android:contentDescription="@string/add_place"
         android:src="@android:drawable/ic_input_add" />

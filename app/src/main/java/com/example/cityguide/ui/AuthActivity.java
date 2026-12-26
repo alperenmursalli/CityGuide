@@ -29,6 +29,7 @@ public class AuthActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_auth);
+        InsetsHelper.padRoot(this);
 
         EditText etUsername = findViewById(R.id.etUsername);
         EditText etPassword = findViewById(R.id.etPassword);
