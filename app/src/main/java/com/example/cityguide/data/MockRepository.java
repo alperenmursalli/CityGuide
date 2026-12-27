@@ -142,15 +142,17 @@ public class MockRepository {
                 && place.getAddedBy().equalsIgnoreCase(currentUser.getUsername());
     }
 
-    // favorite on or off
+    // favorite on or off, stored on the logged in user so every user has its own favorites
     public static void toggleFavorite(String placeId) {
-        for (Place place : places) {
-            if (place.getId().equals(placeId)) {
-                place.setFavorite(!place.isFavorite());
-                break;
-            }
+        if (currentUser != null) {
+            currentUser.toggleFavorite(placeId);
         }
         save();
+    }
+
+    // true if the logged in user marked this place as favorite
+    public static boolean isFavorite(Place place) {
+        return currentUser != null && currentUser.isFavorite(place.getId());
     }
 
     private static User findUserById(String id) {
@@ -166,10 +168,12 @@ public class MockRepository {
     }
 
     private static List<User> defaultUsers() {
-        return new ArrayList<>(Arrays.asList(
-                new User("1", "alperen", "alperen@mail.com", "123456"),
-                new User("2", "ozgur", "ozgur@mail.com", "123456")
-        ));
+        User alperen = new User("1", "alperen", "alperen@mail.com", "123456");
+        // sample favorites so this account starts with something, ozgur starts empty
+        alperen.getFavoritePlaceIds().add("1");
+        alperen.getFavoritePlaceIds().add("4");
+        User ozgur = new User("2", "ozgur", "ozgur@mail.com", "123456");
+        return new ArrayList<>(Arrays.asList(alperen, ozgur));
     }
 
     // sample places around the ege university campus
@@ -189,7 +193,6 @@ public class MockRepository {
                         new ArrayList<>(Arrays.asList(
                                 new Review("r1", "1", "alperen", 5.0f, "Great coffee!", "2026-12-01")
                         )),
-                        true,
                         "Admin"
                 ),
                 new Place(
@@ -206,7 +209,6 @@ public class MockRepository {
                         new ArrayList<>(Arrays.asList(
                                 new Review("r2", "2", "oguzhan", 5.0f, "Quiet study place.", "2026-12-02")
                         )),
-                        false,
                         "Admin"
                 ),
                 new Place(
@@ -221,7 +223,6 @@ public class MockRepository {
                         android.R.drawable.ic_media_play,
                         "Outdoor concerts and student festivals.",
                         new ArrayList<>(),
-                        false,
                         "Admin"
                 ),
                 new Place(
@@ -236,7 +237,6 @@ public class MockRepository {
                         android.R.drawable.ic_menu_slideshow,
                         "Student painting and art gallery.",
                         new ArrayList<>(),
-                        true,
                         "Admin"
                 )
         ));

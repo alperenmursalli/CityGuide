@@ -19,13 +19,12 @@ public class Place {
     private String imageUri;
     private String description;
     private List<Review> reviews;
-    private boolean isFavorite;
     // Admin for the sample places, otherwise the username
     private String addedBy;
 
     public Place(String id, String title, String category, double latitude, double longitude,
                  String address, String workingHours, float rating, int imageRes, String description,
-                 List<Review> reviews, boolean isFavorite, String addedBy) {
+                 List<Review> reviews, String addedBy) {
         this.id = id;
         this.title = title;
         this.category = category;
@@ -38,7 +37,6 @@ public class Place {
         this.description = description;
         // list should not be null or add() crashes
         this.reviews = (reviews != null) ? reviews : new ArrayList<>();
-        this.isFavorite = isFavorite;
         this.addedBy = (addedBy != null) ? addedBy : "Admin";
     }
 
@@ -54,10 +52,8 @@ public class Place {
     public int getImageRes() { return imageRes; }
     public String getImageUri() { return imageUri; }
     public List<Review> getReviews() { return reviews; }
-    public boolean isFavorite() { return isFavorite; }
     public String getAddedBy() { return addedBy; }
 
     public void setRating(float rating) { this.rating = rating; }
     public void setImageUri(String imageUri) { this.imageUri = imageUri; }
-    public void setFavorite(boolean favorite) { isFavorite = favorite; }
 }

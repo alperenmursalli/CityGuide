@@ -46,7 +46,6 @@ public class JsonConverter {
         // if it is null put() just skips the key
         obj.put("imageUri", place.getImageUri());
         obj.put("description", place.getDescription());
-        obj.put("isFavorite", place.isFavorite());
         obj.put("addedBy", place.getAddedBy());
 
         // reviews go inside the place as another json array
@@ -80,7 +79,6 @@ public class JsonConverter {
                 obj.optInt("imageRes", android.R.drawable.ic_menu_gallery),
                 obj.optString("description", ""),
                 reviews,
-                obj.optBoolean("isFavorite", false),
                 obj.optString("addedBy", "Admin")
         );
         if (obj.has("imageUri") && !obj.isNull("imageUri")) {
@@ -119,6 +117,12 @@ public class JsonConverter {
             obj.put("username", user.getUsername());
             obj.put("email", user.getEmail());
             obj.put("password", user.getPassword());
+            // each user keeps its own favorite place ids
+            JSONArray favorites = new JSONArray();
+            for (String placeId : user.getFavoritePlaceIds()) {
+                favorites.put(placeId);
+            }
+            obj.put("favoritePlaceIds", favorites);
             array.put(obj);
         }
         return array.toString();
@@ -129,12 +133,19 @@ public class JsonConverter {
         List<User> users = new ArrayList<>();
         for (int i = 0; i < array.length(); i++) {
             JSONObject obj = array.getJSONObject(i);
-            users.add(new User(
+            User user = new User(
                     obj.getString("id"),
                     obj.getString("username"),
                     obj.optString("email", ""),
                     obj.getString("password")
-            ));
+            );
+            JSONArray favorites = obj.optJSONArray("favoritePlaceIds");
+            if (favorites != null) {
+                for (int j = 0; j < favorites.length(); j++) {
+                    user.getFavoritePlaceIds().add(favorites.getString(j));
+                }
+            }
+            users.add(user);
         }
         return users;
     }

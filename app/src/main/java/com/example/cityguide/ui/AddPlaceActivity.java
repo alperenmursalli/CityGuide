@@ -138,7 +138,6 @@ public class AddPlaceActivity extends AppCompatActivity {
                     android.R.drawable.ic_menu_gallery,
                     description.isEmpty() ? "New place added by user." : description,
                     new ArrayList<>(),
-                    false,
                     addedBy
             );
             newPlace.setImageUri(savedPhotoPath);

@@ -57,7 +57,7 @@ public class SavedPlacesActivity extends AppCompatActivity {
         List<Place> saved = new ArrayList<>();
         for (Place place : MockRepository.places) {
             // only my favorites and the places i added, not other users places
-            if (place.isFavorite() || MockRepository.isMine(place)) {
+            if (MockRepository.isFavorite(place) || MockRepository.isMine(place)) {
                 saved.add(place);
             }
         }

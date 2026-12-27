@@ -90,7 +90,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
         btnFavorite.setOnClickListener(v -> {
             MockRepository.toggleFavorite(place.getId());
             updateFavoriteButton();
-            Toast.makeText(PlaceDetailActivity.this, place.isFavorite() ? "added to favorites" : "removed from favorites", Toast.LENGTH_SHORT).show();
+            Toast.makeText(PlaceDetailActivity.this, MockRepository.isFavorite(place) ? "added to favorites" : "removed from favorites", Toast.LENGTH_SHORT).show();
         });
 
         // implicit intent with a geo: uri, google maps app or the browser if it is not installed
@@ -164,7 +164,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
     }
 
     private void updateFavoriteButton() {
-        btnFavorite.setText(place.isFavorite() ? "Remove from Favorites" : "Add to Favorites");
+        btnFavorite.setText(MockRepository.isFavorite(place) ? "Remove from Favorites" : "Add to Favorites");
     }
 
     private void updateRatingText() {
