@@ -96,7 +96,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
         // implicit intent with a geo: uri, google maps app or the browser if it is not installed
         // resolveActivity works on android 11+ because of <queries> in the manifest
         btnDirections.setOnClickListener(v -> {
-            Uri gmmIntentUri = Uri.parse("geo:" + place.getLatitude() + "," + place.getLongitude() + "?q=" + Uri.encode(place.getTitle()));
+            Uri gmmIntentUri = Uri.parse("geo:0,0?q=" + place.getLatitude() + "," + place.getLongitude() + "(" + Uri.encode(place.getTitle()) + ")");
             Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
             mapIntent.setPackage("com.google.android.apps.maps");
             try {

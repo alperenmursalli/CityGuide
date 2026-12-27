@@ -236,8 +236,8 @@ public class ExploreMapActivity extends AppCompatActivity {
 
     // google maps app if it is installed, otherwise the browser
     private void openDirections(Place place) {
-        Uri gmmIntentUri = Uri.parse("geo:" + place.getLatitude() + "," + place.getLongitude()
-                + "?q=" + Uri.encode(place.getTitle()));
+        Uri gmmIntentUri = Uri.parse("geo:0,0?q=" + place.getLatitude() + "," + place.getLongitude()
+                + "(" + Uri.encode(place.getTitle()) + ")");
         Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
         mapIntent.setPackage("com.google.android.apps.maps");
         try {
